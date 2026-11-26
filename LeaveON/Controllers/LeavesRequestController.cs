@@ -777,7 +777,7 @@ namespace LeaveON.Controllers
       if(isDepartmentSetHRBP==true && department != null && department.HRBPID.HasValue && department.tblHRBP != null)
       {
         tblhrbp = department.tblHRBP;
-          if (tblhrbp != null)
+          if (tblhrbp != null && leave.LeaveTypeId != 2)
           {
             leave.HRBPManager = tblhrbp.UserID;
           }
@@ -910,10 +910,10 @@ namespace LeaveON.Controllers
           {
             //for annual leaves, LineManager1Id will be that of Annual Leave Manager
 
-            admin1 = leave.HRBPManager != null ? db.AspNetUsers.FirstOrDefault(x => x.Id == leave.HRBPManager) : db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
-           
-            
-            
+            // admin1 = leave.HRBPManager != null ? db.AspNetUsers.FirstOrDefault(x => x.Id == leave.HRBPManager) : db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
+
+                tblhrbp
+
             //var userDepartment = leave.AspNetUser.DepartmentName;
 
             /// var department = db.DepartmentNames.FirstOrDefault(d => d.Name == userDepartment);
