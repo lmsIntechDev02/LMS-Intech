@@ -912,7 +912,7 @@ namespace LeaveON.Controllers
 
             // admin1 = leave.HRBPManager != null ? db.AspNetUsers.FirstOrDefault(x => x.Id == leave.HRBPManager) : db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
 
-                tblhrbp
+                
 
             //var userDepartment = leave.AspNetUser.DepartmentName;
 
@@ -935,13 +935,30 @@ namespace LeaveON.Controllers
             //    leave.LineManager1Id = admin1?.Id;
             //  }
             //}
-            //else
-            //{
-            //  // fallback if no HRBPEmail
-            //  admin1 = db.AspNetUsers.FirstOrDefault(user => user.BioStarEmpNum ==
-            //      db.AnnualLeaveManagers.FirstOrDefault().BioStarEmpNum);
-            //  leave.LineManager1Id = admin1?.Id;
-            //}
+            if (tblhrbp != null && !string.IsNullOrEmpty(tblhrbp.HRBPEmail))
+            {
+              // HRBP Email found, get user with that email
+              admin1 = db.AspNetUsers.FirstOrDefault(u => u.Email == tblhrbp.HRBPEmail);
+
+              if (admin1 != null)
+              {
+                leave.LineManager1Id = admin1.Id;
+              }
+              else
+              {
+                // fallback to annual leave manager if HRBPEmail not matching any user
+                admin1 = db.AspNetUsers.FirstOrDefault(user => user.BioStarEmpNum ==
+                    db.AnnualLeaveManagers.FirstOrDefault().BioStarEmpNum);
+                leave.LineManager1Id = admin1?.Id;
+              }
+            }
+            else
+            {
+              // fallback if no HRBPEmail
+              admin1 = db.AspNetUsers.FirstOrDefault(user => user.BioStarEmpNum ==
+                  db.AnnualLeaveManagers.FirstOrDefault().BioStarEmpNum);
+              leave.LineManager1Id = admin1?.Id;
+            }
 
 
           }
@@ -957,9 +974,6 @@ namespace LeaveON.Controllers
           {
             if (leave.LeaveType.Id == 5) // Marriage GetLeaveCountByPolicy
             {
-              //int validDaysCount = Enumerable.Range(0, daysCount)
-              //    .Select(offset => leave.StartDate.AddDays(offset))
-              //    .Count(date => date.DayOfWeek != DayOfWeek.Saturday && date.DayOfWeek != DayOfWeek.Sunday);
               int validDaysCount = 0;
               //if (leave.AspNetUser.CntryName == "Pakistan" || leave.AspNetUser.CntryName == "Nigeria")
               ////  if (leave.AspNetUser.CntryName == "Pakistan" )  //negirea
