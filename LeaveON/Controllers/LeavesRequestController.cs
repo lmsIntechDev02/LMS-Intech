@@ -215,6 +215,15 @@ namespace LeaveON.Controllers
         IsAccepted2 = x.IsAccepted2,
 
         Remarks2 = x.Remarks2,
+        HRBPRemarks = x.HRBPRemarks,
+        IsHRBPAccepted = x.IsHRBPAccept,
+        HRBPApprovalStatus =
+        !String.IsNullOrEmpty(x.HRBPManager)? 
+              !String.IsNullOrEmpty(x.HRBPManager) && x.IsHRBPAccept ==true
+                  ? "Approved"
+                  : x.IsAccepted1.HasValue && x.IsAccepted1 == 0
+                      ? "Refused"
+                      : "":"NA",
 
         ApprovalStatus1 =
               x.IsAccepted1.HasValue && x.IsAccepted1 > 0
@@ -537,16 +546,7 @@ namespace LeaveON.Controllers
         // Total months
         workedMonths = ((fiscalEnd.Year - effectiveStart.Year) * 12 + fiscalEnd.Month - effectiveStart.Month + 1);
       }
-
-      //if (currentUser.JoiningDate.HasValue)
-      //{
-      //  //DateTime joiningDate = currentUser.JoiningDate.Value;
-
-      //  if(joiningDate.Year == currentYear)
-      //  {
-      //    workedMonths = 12 - joiningDate.Month + 1;
-      //  }
-      //}
+       
 
 
       int? assignedLeaveQuota = policyId != null
@@ -573,28 +573,25 @@ namespace LeaveON.Controllers
         proratedLeave = (int)Math.Floor(proratedLeaves);
       }
       string hrbpEmail = String.Empty;
+      Int32 hrbpID = 0;
+
       if (currentUser.HRBPID.HasValue)
       {
         hrbpEmail = currentUser.tblHRBP != null ?currentUser.tblHRBP.HRBPEmail:string.Empty;
+        hrbpID = currentUser.HRBPID.Value;
       }
       else
       {
         var res = db.DepartmentNames.FirstOrDefault(j => j.Name == currentUser.DepartmentName && j.tblHRBP != null);
         if(res != null)
         hrbpEmail = res.tblHRBP.HRBPEmail;
+        hrbpID =  res.tblHRBP.ID;
       }
 
-
+      ViewBag.HRBPID = hrbpID;
       ViewBag.HRBPEmail = !string.IsNullOrEmpty(hrbpEmail) ? hrbpEmail : "HRBP email not available";
 
-
-
-      //if (string.IsNullOrEmpty(hrbpEmail))
-      //{
-      //  hrbpEmail = db.AnnualLeaveManagers
-      //          .Select(m => m.ManagerEmail)
-      //          .FirstOrDefault();
-      //}
+       
 
 
 
@@ -626,15 +623,7 @@ namespace LeaveON.Controllers
       int policyId = user?.UserLeavePolicyId ?? 0;
 
       int policyId1 = db.AspNetUsers.FirstOrDefault(x => x.Id == userId).UserLeavePolicyId.GetValueOrDefault();
-      //bool found=false;
-      //foreach (AspNetUser user in db.AspNetUsers.ToList<AspNetUser>())
-      //{
-      //  if (user.Id == userId)
-      //  {
-      //    policyId = user.UserLeavePolicyId;
-      //    break;
-      //  }
-      //}
+      
 
       // db.UserLeavePolicyDetails.Where(x => x.UserLeavePolicyId == policyId);
       //ViewBag.LeaveTypeId = new SelectList(db.LeaveTypes.Where(x=>x.UserLeavePolicyDetails.Where(y=>y.UserLeavePolicyId== policyId)), "Id", "Name");
@@ -655,6 +644,27 @@ namespace LeaveON.Controllers
       ViewBag.JoiningDate = currentUser.JoiningDate.HasValue
             ? currentUser.JoiningDate.Value.ToString("MMMM dd, yyyy", CultureInfo.InvariantCulture)
             : "Joining date not available";
+
+      string hrbpEmail = String.Empty;
+      Int32 hrbpID = 0;
+
+      if (user.HRBPID.HasValue)
+      {
+        hrbpEmail = currentUser.tblHRBP != null ? currentUser.tblHRBP.HRBPEmail : string.Empty;
+        hrbpID = currentUser.HRBPID.Value;
+      }
+      else
+      {
+        var res = db.DepartmentNames.FirstOrDefault(j => j.Name == currentUser.DepartmentName && j.tblHRBP != null);
+        if (res != null)
+          hrbpEmail = res.tblHRBP.HRBPEmail;
+         hrbpID = res.tblHRBP.ID;
+      }
+
+      ViewBag.HRBPID = hrbpID;
+      ViewBag.HRBPEmail = !string.IsNullOrEmpty(hrbpEmail) ? hrbpEmail : "HRBP email not available";
+
+
 
       ViewBag.LineManagers = new SelectList(Utility.AspNetUserNames.Where(y => y.UserName != ViewBag.UserName)
         .OrderBy(x => x.UserName), "Id", "UserName", "");
@@ -752,7 +762,7 @@ namespace LeaveON.Controllers
     // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<ActionResult> Create([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,LineManager1Id,LineManager2Id, UserLeavePolicyID")] Leave leave, string StartDate)
+    public async Task<ActionResult> Create([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,LineManager1Id,LineManager2Id, UserLeavePolicyID")] Leave leave, string StartDate, int? HRBPID)
     {
       bool isDepartmentSetHRBP = true;
       leave.UserId = User.Identity.GetUserId();
@@ -766,23 +776,21 @@ namespace LeaveON.Controllers
       UserLeavePolicy policy= aspNetUsers.UserLeavePolicy;
       bool isCalenderDays = false;
       UserLeavePolicyDetail leaveDetail = policy.UserLeavePolicyDetails.FirstOrDefault(k => k.LeaveTypeId == leave.LeaveTypeId );
-
-      if(leaveDetail !=null)
+     if(leaveDetail !=null)
       {
         isCalenderDays = leaveDetail.IsCalenderDays ?? true;
       }
-      var department = db.DepartmentNames.FirstOrDefault(k => !String.IsNullOrEmpty(aspNetUsers.DepartmentName) && k.Name.Trim().ToLower().ToString() == aspNetUsers.DepartmentName.Trim().ToLower().ToString());
-      
+      //var department = db.DepartmentNames.FirstOrDefault(k => !String.IsNullOrEmpty(aspNetUsers.DepartmentName) && k.Name.Trim().ToLower().ToString() == aspNetUsers.DepartmentName.Trim().ToLower().ToString());
       tblHRBP tblhrbp = new tblHRBP();
-      if(isDepartmentSetHRBP==true && department != null && department.HRBPID.HasValue && department.tblHRBP != null)
+
+      if(HRBPID.HasValue )
       {
-        tblhrbp = department.tblHRBP;
-          if (tblhrbp != null && leave.LeaveTypeId != 2)
+          tblhrbp = db.tblHRBPs.FirstOrDefault(k=>k.ID== HRBPID.Value && k.IsLeaveApproval==true);
+          if (tblhrbp != null && leave.LeaveTypeId != 2 && leave.LeaveTypeId != 1)
           {
             leave.HRBPManager = tblhrbp.UserID;
           }
       }
-     
 
       if (leave.LeaveTypeId == 7 && leave.StartDate.TimeOfDay.TotalSeconds != 0 && leave.EndDate.TimeOfDay.TotalSeconds != 0) //7 causal short leave
       {
@@ -905,41 +913,13 @@ namespace LeaveON.Controllers
             daysForFinalCompare = Repository.Common.Common.GetLeaveCountByPolicy
               (policy, daysCount, leave, isCalenderDays); //daysCount;
             leave.TotalDays = daysForFinalCompare;
-         // }
+         
           if (daysForFinalCompare <= balanceCheck && daysForFinalCompare > 0)
           {
-            //for annual leaves, LineManager1Id will be that of Annual Leave Manager
-
-            // admin1 = leave.HRBPManager != null ? db.AspNetUsers.FirstOrDefault(x => x.Id == leave.HRBPManager) : db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
-
-                
-
-            //var userDepartment = leave.AspNetUser.DepartmentName;
-
-            /// var department = db.DepartmentNames.FirstOrDefault(d => d.Name == userDepartment);
-
-            //if (department != null && !string.IsNullOrEmpty(department.HRBPEmail))
-            //{
-            //  // HRBP Email found, get user with that email
-            //  admin1 = db.AspNetUsers.FirstOrDefault(u => u.Email == department.HRBPEmail);
-
-            //  if (admin1 != null)
-            //  {
-            //    leave.LineManager1Id = admin1.Id;
-            //  }
-            //  else
-            //  {
-            //    // fallback to annual leave manager if HRBPEmail not matching any user
-            //    admin1 = db.AspNetUsers.FirstOrDefault(user => user.BioStarEmpNum ==
-            //        db.AnnualLeaveManagers.FirstOrDefault().BioStarEmpNum);
-            //    leave.LineManager1Id = admin1?.Id;
-            //  }
-            //}
             if (tblhrbp != null && !string.IsNullOrEmpty(tblhrbp.HRBPEmail))
             {
               // HRBP Email found, get user with that email
-              admin1 = db.AspNetUsers.FirstOrDefault(u => u.Email == tblhrbp.HRBPEmail);
-
+              admin1 = tblhrbp.AspNetUser;  // db.AspNetUsers.FirstOrDefault(u => u.Email == tblhrbp.HRBPEmail);
               if (admin1 != null)
               {
                 leave.LineManager1Id = admin1.Id;
@@ -1089,7 +1069,7 @@ namespace LeaveON.Controllers
     // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<ActionResult> CreateCompensatoryQuotaRequest([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,LineManager1Id,LineManager2Id")] Leave leave, string StartDate, int CompensatoryLeaveTypeId)
+    public async Task<ActionResult> CreateCompensatoryQuotaRequest([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,LineManager1Id,LineManager2Id")] Leave leave, string StartDate, int CompensatoryLeaveTypeId, int? HRBPID)
     {
       leave.UserId = User.Identity.GetUserId();
       leave.AspNetUser = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.UserId);
@@ -1104,6 +1084,16 @@ namespace LeaveON.Controllers
 
       if (ModelState.IsValid)
       {
+        tblHRBP tblhrbp = new tblHRBP();
+
+        if (HRBPID.HasValue)
+        {
+          tblhrbp = db.tblHRBPs.FirstOrDefault(k => k.ID == HRBPID.Value && k.IsLeaveApproval == true);
+          if (tblhrbp != null && leave.LeaveTypeId != 2 && leave.LeaveTypeId != 1)
+          {
+            leave.HRBPManager = tblhrbp.UserID;
+          }
+        }
         db.Leaves.Add(leave);
         ///////////////
         //LeaveBalance leaveBalance = CalculateLeaveBalanceQuota(ref leave);
@@ -1126,10 +1116,16 @@ namespace LeaveON.Controllers
         ///////////////
 
         await db.SaveChangesAsync();
-
-        AspNetUser admin1 = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
-
-        SendEmail.SendEmailUsingLeavON(leave,   leave.AspNetUser, admin1, "LeaveRequest");
+        if (!String.IsNullOrEmpty(leave.HRBPManager))
+        {
+          AspNetUser hrbp = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.HRBPManager);
+          SendEmail.SendEmailUsingLeavON(leave, leave.AspNetUser, hrbp, "LeaveRequest");
+        }
+        else
+        {
+          AspNetUser admin1 = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
+          SendEmail.SendEmailUsingLeavON(leave, leave.AspNetUser, admin1, "LeaveRequest");
+        }
 
         //AspNetUser admin2 = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager2Id);
         //SendEmail.SendEmailUsingLeavON(leave, SendEmail.LeavON_Email, SendEmail.LeavON_Password, leave.AspNetUser, admin2, "LeaveRequest");

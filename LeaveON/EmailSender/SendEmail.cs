@@ -77,9 +77,12 @@ namespace LeaveON.EmailSender
         emailTemplate = emailTemplate.Replace("<%EmpName%>", userLeave.AspNetUser.UserName);
         //if (userLeave.IsHRBPAccept == true) emailTemplate = emailTemplate.Replace("<%Status%>", "accepted");
         //if (userLeave.IsHRBPAccept == false) emailTemplate = emailTemplate.Replace("<%Status%>", "rejected");
-        if (userLeave.IsAccepted1 == 0) emailTemplate = emailTemplate.Replace("<%Status%>", "rejected");
-        if (userLeave.IsAccepted1 == 1) emailTemplate = emailTemplate.Replace("<%Status%>", "accepted");
-        if (userLeave.IsAccepted1 == 2) emailTemplate = emailTemplate.Replace("<%Status%>", "accepted with comments");
+        if (isHrbp==true  && userLeave.IsHRBPAccept.Value == true) emailTemplate = emailTemplate.Replace("<%Status%>", "accepted");
+        if (isHrbp == true && userLeave.IsHRBPAccept.Value == false) emailTemplate = emailTemplate.Replace("<%Status%>", "rejected");
+
+        if (isHrbp != true && userLeave.IsAccepted1 == 0) emailTemplate = emailTemplate.Replace("<%Status%>", "rejected");
+        if (isHrbp != true && userLeave.IsAccepted1 == 1) emailTemplate = emailTemplate.Replace("<%Status%>", "accepted");
+        if (isHrbp != true && userLeave.IsAccepted1 == 2) emailTemplate = emailTemplate.Replace("<%Status%>", "accepted with comments");
         if (userLeave.IsAccepted1 == null) emailTemplate = emailTemplate.Replace("<%Status%>", "pending");
 
         emailTemplate = emailTemplate.Replace("<%EmpNo%>", userLeave.AspNetUser.BioStarEmpNum.ToString());
@@ -170,8 +173,18 @@ namespace LeaveON.EmailSender
                   string url = string.Concat(baseUrl, "LeavesResponse/Edit/" + userLeave.Id);
                   emailTemplate = emailTemplate.Replace("<%Link%>", url);
                 }
-                
-                emailTemplate = isHrbp==true ? emailTemplate.Replace("<%HRBP Manager%>", sender.UserName) : emailTemplate.Replace("<%LineManager%>", sender.UserName);
+
+                if (isHrbp == true)
+                {
+                  emailTemplate = emailTemplate.Replace("<%HRBPManager%>", sender.UserName);
+                  emailTemplate = emailTemplate.Replace("<%LineManager%>", "");
+                }
+                else
+                {
+                  emailTemplate = emailTemplate.Replace("<%HRBPManager%>",  "");
+                  emailTemplate = emailTemplate.Replace("<%LineManager%>", sender.UserName);
+                }
+               
                 break;
               }
             }

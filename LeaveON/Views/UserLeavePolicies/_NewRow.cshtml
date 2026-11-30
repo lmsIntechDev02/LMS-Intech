@@ -2,11 +2,26 @@
 
 <tr>
   <td style="display:none;"><input type="hidden" name="UserLeavePolicyDetail.Index" value="@Model" /></td>
-  <td> @Html.DropDownList("UserLeavePolicyDetail[" + Model + "].LeaveTypeId", (IEnumerable<SelectListItem>)ViewBag.LeaveTypes, null, new
-  {
-    @class = "form-control"@*,style="width: 300px;"*@})</td>
+  <td>
+    @Html.DropDownList("UserLeavePolicyDetail[" + Model + "].LeaveTypeId", (IEnumerable<SelectListItem>)ViewBag.LeaveTypes, null, new
+{
+ @class = "form-control"@*,style="width: 300px;"*@})
+  </td>
   <td><input name="UserLeavePolicyDetail[@Model].Allowed" class="form-control" placeholder="Allowed"> </td>
-  
+
+  <td>
+    @*<input type="hidden"
+           class="calendarDaysHidden"
+           name="UserLeavePolicyDetail[@Model].IsCalenderDays"
+           value="@(item.IsCalenderDays == true ? "true" : "false")" />*@
+
+    <input type="checkbox"
+           class="calendarDaysCheckbox"
+           name="UserLeavePolicyDetail[@Model].IsCalenderDays"
+           value="true"
+            />
+  </td>
+
   <td class=""> <a href="javascript:void(0);" class=" btn btn-danger removeRow">x</a></td>
 
 </tr>

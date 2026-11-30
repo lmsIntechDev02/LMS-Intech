@@ -22,7 +22,7 @@ namespace LeaveON.UtilityClasses
         if (aspNetUserNames == null)
         {
           // Retrieve users without modifying the database
-          var usersFromDb = db.AspNetUsers.Where(k=>k.IsDeleted !=true).ToList();
+          var usersFromDb = db.AspNetUsers.Where(x=> x.IsActive == true && x.IsDeleted != true && x.BioStarEmpNum > 0).ToList();
 
           // Format usernames for display in UI without changing database values
           aspNetUserNames = usersFromDb.Select(user =>

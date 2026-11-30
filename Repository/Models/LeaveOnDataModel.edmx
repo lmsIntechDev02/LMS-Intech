@@ -262,6 +262,7 @@
           <Property Name="HRBPEmail" Type="nvarchar" MaxLength="255" />
           <Property Name="HRBPName" Type="nvarchar" MaxLength="200" />
           <Property Name="IsActive" Type="bit" />
+          <Property Name="IsLeaveApproval" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="tblLeaveTypeCountry">
           <Key>
@@ -808,12 +809,7 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
             <End Role="UserLeavePolicy" EntitySet="UserLeavePolicies" />
             <End Role="LeaveBalance" EntitySet="LeaveBalances" />
           </AssociationSet>
-          <EntitySet Name="tblHRBPs" EntityType="LeaveONModels.tblHRBP" />
           <EntitySet Name="DepartmentNames" EntityType="LeaveONModels.DepartmentName" />
-          <AssociationSet Name="FK_DepartmentNames_tblHRBP" Association="LeaveONModels.FK_DepartmentNames_tblHRBP">
-            <End Role="tblHRBP" EntitySet="tblHRBPs" />
-            <End Role="DepartmentName" EntitySet="DepartmentNames" />
-          </AssociationSet>
           <EntitySet Name="AspNetUsers" EntityType="LeaveONModels.AspNetUser" />
           <AssociationSet Name="FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" Association="LeaveONModels.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId">
             <End Role="AspNetUser" EntitySet="AspNetUsers" />
@@ -822,10 +818,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <AssociationSet Name="FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" Association="LeaveONModels.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId">
             <End Role="AspNetUser" EntitySet="AspNetUsers" />
             <End Role="AspNetUserLogin" EntitySet="AspNetUserLogins" />
-          </AssociationSet>
-          <AssociationSet Name="FK_AspNetUsers_tblHRBP" Association="LeaveONModels.FK_AspNetUsers_tblHRBP">
-            <End Role="tblHRBP" EntitySet="tblHRBPs" />
-            <End Role="AspNetUser" EntitySet="AspNetUsers" />
           </AssociationSet>
           <AssociationSet Name="FK_AspNetUsers_UserLeavePolicy" Association="LeaveONModels.FK_AspNetUsers_UserLeavePolicy">
             <End Role="UserLeavePolicy" EntitySet="UserLeavePolicies" />
@@ -838,10 +830,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <AssociationSet Name="FK_LeaveBalance_AspNetUsers" Association="LeaveONModels.FK_LeaveBalance_AspNetUsers">
             <End Role="AspNetUser" EntitySet="AspNetUsers" />
             <End Role="LeaveBalance" EntitySet="LeaveBalances" />
-          </AssociationSet>
-          <AssociationSet Name="FK_tblHRBP_AspNetUsers" Association="LeaveONModels.FK_tblHRBP_AspNetUsers">
-            <End Role="AspNetUser" EntitySet="AspNetUsers" />
-            <End Role="tblHRBP" EntitySet="tblHRBPs" />
           </AssociationSet>
           <AssociationSet Name="AspNetUserRoles" Association="LeaveONModels.AspNetUserRoles">
             <End Role="AspNetRole" EntitySet="AspNetRoles" />
@@ -862,10 +850,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <AssociationSet Name="FK_LeaveBalance_LeaveType" Association="LeaveONModels.FK_LeaveBalance_LeaveType">
             <End Role="LeaveType" EntitySet="LeaveTypes" />
             <End Role="LeaveBalance" EntitySet="LeaveBalances" />
-          </AssociationSet>
-          <AssociationSet Name="FK_LeaveType_tblHRBP" Association="LeaveONModels.FK_LeaveType_tblHRBP">
-            <End Role="tblHRBP" EntitySet="tblHRBPs" />
-            <End Role="LeaveType" EntitySet="LeaveTypes" />
           </AssociationSet>
           <AssociationSet Name="FK_tblLeaveTypeCountry_tblLeaveTypeCountry" Association="LeaveONModels.FK_tblLeaveTypeCountry_tblLeaveTypeCountry">
             <End Role="LeaveType" EntitySet="LeaveTypes" />
@@ -896,6 +880,23 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <AssociationSet Name="FK_UserLeavePolicyDetail_UserLeavePolicy" Association="LeaveONModels.FK_UserLeavePolicyDetail_UserLeavePolicy">
             <End Role="UserLeavePolicy" EntitySet="UserLeavePolicies" />
             <End Role="UserLeavePolicyDetail" EntitySet="UserLeavePolicyDetails" />
+          </AssociationSet>
+          <EntitySet Name="tblHRBPs" EntityType="LeaveONModels.tblHRBP" />
+          <AssociationSet Name="FK_AspNetUsers_tblHRBP" Association="LeaveONModels.FK_AspNetUsers_tblHRBP">
+            <End Role="tblHRBP" EntitySet="tblHRBPs" />
+            <End Role="AspNetUser" EntitySet="AspNetUsers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tblHRBP_AspNetUsers" Association="LeaveONModels.FK_tblHRBP_AspNetUsers">
+            <End Role="AspNetUser" EntitySet="AspNetUsers" />
+            <End Role="tblHRBP" EntitySet="tblHRBPs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_DepartmentNames_tblHRBP" Association="LeaveONModels.FK_DepartmentNames_tblHRBP">
+            <End Role="tblHRBP" EntitySet="tblHRBPs" />
+            <End Role="DepartmentName" EntitySet="DepartmentNames" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LeaveType_tblHRBP" Association="LeaveONModels.FK_LeaveType_tblHRBP">
+            <End Role="tblHRBP" EntitySet="tblHRBPs" />
+            <End Role="LeaveType" EntitySet="LeaveTypes" />
           </AssociationSet>
           </EntityContainer>
         <EntityType Name="AnnualLeaveManager">
@@ -1116,20 +1117,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityType Name="tblHRBP">
-          <Key>
-            <PropertyRef Name="ID" />
-          </Key>
-          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="UserID" Type="String" Nullable="false" MaxLength="128" FixedLength="false" Unicode="true" />
-          <Property Name="HRBPEmail" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="HRBPName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="IsActive" Type="Boolean" />
-          <NavigationProperty Name="DepartmentNames" Relationship="LeaveONModels.FK_DepartmentNames_tblHRBP" FromRole="tblHRBP" ToRole="DepartmentName" />
-          <NavigationProperty Name="AspNetUsers" Relationship="LeaveONModels.FK_AspNetUsers_tblHRBP" FromRole="tblHRBP" ToRole="AspNetUser" />
-          <NavigationProperty Name="AspNetUser" Relationship="LeaveONModels.FK_tblHRBP_AspNetUsers" FromRole="tblHRBP" ToRole="AspNetUser" />
-          <NavigationProperty Name="LeaveTypes" Relationship="LeaveONModels.FK_LeaveType_tblHRBP" FromRole="tblHRBP" ToRole="LeaveType" />
-        </EntityType>
         <EntityType Name="DepartmentName">
           <Key>
             <PropertyRef Name="Id" />
@@ -1142,18 +1129,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <Property Name="HRBPID" Type="Int32" />
           <NavigationProperty Name="tblHRBP" Relationship="LeaveONModels.FK_DepartmentNames_tblHRBP" FromRole="DepartmentName" ToRole="tblHRBP" />
         </EntityType>
-        <Association Name="FK_DepartmentNames_tblHRBP">
-          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="0..1" />
-          <End Type="LeaveONModels.DepartmentName" Role="DepartmentName" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="tblHRBP">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="DepartmentName">
-              <PropertyRef Name="HRBPID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <EntityType Name="AspNetUser">
           <Key>
             <PropertyRef Name="Id" />
@@ -1195,16 +1170,16 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <Property Name="HRBPID" Type="Int32" />
           <NavigationProperty Name="AspNetUserClaims" Relationship="LeaveONModels.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" FromRole="AspNetUser" ToRole="AspNetUserClaim" />
           <NavigationProperty Name="AspNetUserLogins" Relationship="LeaveONModels.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" FromRole="AspNetUser" ToRole="AspNetUserLogin" />
-          <NavigationProperty Name="tblHRBP" Relationship="LeaveONModels.FK_AspNetUsers_tblHRBP" FromRole="AspNetUser" ToRole="tblHRBP" />
           <NavigationProperty Name="UserLeavePolicy" Relationship="LeaveONModels.FK_AspNetUsers_UserLeavePolicy" FromRole="AspNetUser" ToRole="UserLeavePolicy" />
           <NavigationProperty Name="BreakHours" Relationship="LeaveONModels.FK_BreakHours_User" FromRole="AspNetUser" ToRole="BreakHour" />
           <NavigationProperty Name="LeaveBalances" Relationship="LeaveONModels.FK_LeaveBalance_AspNetUsers" FromRole="AspNetUser" ToRole="LeaveBalance" />
-          <NavigationProperty Name="tblHRBPs" Relationship="LeaveONModels.FK_tblHRBP_AspNetUsers" FromRole="AspNetUser" ToRole="tblHRBP" />
           <NavigationProperty Name="AspNetRoles" Relationship="LeaveONModels.AspNetUserRoles" FromRole="AspNetUser" ToRole="AspNetRole" />
           <NavigationProperty Name="CountryName" Relationship="LeaveONModels.FK_AspNetUsers_CountryNames" FromRole="AspNetUser" ToRole="CountryName" />
           <NavigationProperty Name="Leaves" Relationship="LeaveONModels.FK_Leave_AspNetUsers" FromRole="AspNetUser" ToRole="Leave" />
           <NavigationProperty Name="Leaves1" Relationship="LeaveONModels.FK_Leave_CreatedBy_AspNetUsers" FromRole="AspNetUser" ToRole="Leave" />
           <NavigationProperty Name="Leaves2" Relationship="LeaveONModels.FK_Leave_ModifiedBy_AspNetUsers" FromRole="AspNetUser" ToRole="Leave" />
+          <NavigationProperty Name="tblHRBP" Relationship="LeaveONModels.FK_AspNetUsers_tblHRBP" FromRole="AspNetUser" ToRole="tblHRBP" />
+          <NavigationProperty Name="tblHRBPs" Relationship="LeaveONModels.FK_tblHRBP_AspNetUsers" FromRole="AspNetUser" ToRole="tblHRBP" />
           </EntityType>
         <Association Name="FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId">
           <End Type="LeaveONModels.AspNetUser" Role="AspNetUser" Multiplicity="1">
@@ -1231,18 +1206,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
             </Principal>
             <Dependent Role="AspNetUserLogin">
               <PropertyRef Name="UserId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_AspNetUsers_tblHRBP">
-          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="0..1" />
-          <End Type="LeaveONModels.AspNetUser" Role="AspNetUser" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="tblHRBP">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="AspNetUser">
-              <PropertyRef Name="HRBPID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1281,18 +1244,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
             </Principal>
             <Dependent Role="LeaveBalance">
               <PropertyRef Name="UserId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_tblHRBP_AspNetUsers">
-          <End Type="LeaveONModels.AspNetUser" Role="AspNetUser" Multiplicity="1" />
-          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="AspNetUser">
-              <PropertyRef Name="Id" />
-            </Principal>
-            <Dependent Role="tblHRBP">
-              <PropertyRef Name="UserID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1367,10 +1318,10 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
           <Property Name="HrBPID" Type="Int32" />
           <Property Name="IsCalenderDays" Type="Boolean" />
           <NavigationProperty Name="LeaveBalances" Relationship="LeaveONModels.FK_LeaveBalance_LeaveType" FromRole="LeaveType" ToRole="LeaveBalance" />
-          <NavigationProperty Name="tblHRBP" Relationship="LeaveONModels.FK_LeaveType_tblHRBP" FromRole="LeaveType" ToRole="tblHRBP" />
           <NavigationProperty Name="tblLeaveTypeCountries" Relationship="LeaveONModels.FK_tblLeaveTypeCountry_tblLeaveTypeCountry" FromRole="LeaveType" ToRole="tblLeaveTypeCountry" />
           <NavigationProperty Name="Leaves" Relationship="LeaveONModels.FK_Leave_LeaveType" FromRole="LeaveType" ToRole="Leave" />
           <NavigationProperty Name="UserLeavePolicyDetails" Relationship="LeaveONModels.FK_UserLeavePolicyDetail_LeaveType" FromRole="LeaveType" ToRole="UserLeavePolicyDetail" />
+          <NavigationProperty Name="tblHRBP" Relationship="LeaveONModels.FK_LeaveType_tblHRBP" FromRole="LeaveType" ToRole="tblHRBP" />
         </EntityType>
         <Association Name="FK_LeaveBalance_LeaveType">
           <End Type="LeaveONModels.LeaveType" Role="LeaveType" Multiplicity="0..1">
@@ -1383,18 +1334,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
             </Principal>
             <Dependent Role="LeaveBalance">
               <PropertyRef Name="LeaveTypeId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_LeaveType_tblHRBP">
-          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="0..1" />
-          <End Type="LeaveONModels.LeaveType" Role="LeaveType" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="tblHRBP">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="LeaveType">
-              <PropertyRef Name="HrBPID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1541,6 +1480,69 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
             </Principal>
             <Dependent Role="UserLeavePolicyDetail">
               <PropertyRef Name="UserLeavePolicyId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="tblHRBP">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserID" Type="String" Nullable="false" MaxLength="128" FixedLength="false" Unicode="true" />
+          <Property Name="HRBPEmail" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="HRBPName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="IsLeaveApproval" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="AspNetUsers" Relationship="LeaveONModels.FK_AspNetUsers_tblHRBP" FromRole="tblHRBP" ToRole="AspNetUser" />
+          <NavigationProperty Name="AspNetUser" Relationship="LeaveONModels.FK_tblHRBP_AspNetUsers" FromRole="tblHRBP" ToRole="AspNetUser" />
+          <NavigationProperty Name="DepartmentNames" Relationship="LeaveONModels.FK_DepartmentNames_tblHRBP" FromRole="tblHRBP" ToRole="DepartmentName" />
+          <NavigationProperty Name="LeaveTypes" Relationship="LeaveONModels.FK_LeaveType_tblHRBP" FromRole="tblHRBP" ToRole="LeaveType" />
+        </EntityType>
+        <Association Name="FK_AspNetUsers_tblHRBP">
+          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="0..1" />
+          <End Type="LeaveONModels.AspNetUser" Role="AspNetUser" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblHRBP">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="AspNetUser">
+              <PropertyRef Name="HRBPID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tblHRBP_AspNetUsers">
+          <End Type="LeaveONModels.AspNetUser" Role="AspNetUser" Multiplicity="1" />
+          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="AspNetUser">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="tblHRBP">
+              <PropertyRef Name="UserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_DepartmentNames_tblHRBP">
+          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="0..1" />
+          <End Type="LeaveONModels.DepartmentName" Role="DepartmentName" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblHRBP">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DepartmentName">
+              <PropertyRef Name="HRBPID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LeaveType_tblHRBP">
+          <End Type="LeaveONModels.tblHRBP" Role="tblHRBP" Multiplicity="0..1" />
+          <End Type="LeaveONModels.LeaveType" Role="LeaveType" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblHRBP">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="LeaveType">
+              <PropertyRef Name="HrBPID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1719,17 +1721,6 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="tblHRBPs">
-            <EntityTypeMapping TypeName="LeaveONModels.tblHRBP">
-              <MappingFragment StoreEntitySet="tblHRBP">
-                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
-                <ScalarProperty Name="HRBPName" ColumnName="HRBPName" />
-                <ScalarProperty Name="HRBPEmail" ColumnName="HRBPEmail" />
-                <ScalarProperty Name="UserID" ColumnName="UserID" />
-                <ScalarProperty Name="ID" ColumnName="ID" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="DepartmentNames">
             <EntityTypeMapping TypeName="LeaveONModels.DepartmentName">
               <MappingFragment StoreEntitySet="DepartmentNames">
@@ -1882,6 +1873,18 @@ warning 6002: The table/view 'LeaveON_05Nov2026.dbo.HR_Monthly_Leaves_Report' do
                 <ScalarProperty Name="LeaveTypeId" ColumnName="LeaveTypeId" />
                 <ScalarProperty Name="UserLeavePolicyId" ColumnName="UserLeavePolicyId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tblHRBPs">
+            <EntityTypeMapping TypeName="LeaveONModels.tblHRBP">
+              <MappingFragment StoreEntitySet="tblHRBP">
+                <ScalarProperty Name="IsLeaveApproval" ColumnName="IsLeaveApproval" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="HRBPName" ColumnName="HRBPName" />
+                <ScalarProperty Name="HRBPEmail" ColumnName="HRBPEmail" />
+                <ScalarProperty Name="UserID" ColumnName="UserID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

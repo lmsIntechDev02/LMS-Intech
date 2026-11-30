@@ -32,45 +32,44 @@ namespace LeaveON.Controllers
     public async Task<ActionResult> Index()
     {
 
-      //string LoggedInUserId = User.Identity.GetUserId();
-      //var leaves = db.Leaves.Where(x => x.IsQuotaRequest == false && (x.LineManager1Id == LoggedInUserId || x.LineManager2Id == LoggedInUserId));
-      //return View(await leaves.ToListAsync());
-      return View();
+            return View();
     }
+
 
     [HttpPost]
     public async Task<JsonResult> GetLeaveApprovalHistory(DataTableRequest request, string status = "all")
     {
-      string loggedInUserId = User.Identity.GetUserId();
+      return await GetLeaveApprovalList(request, status ,false);
+    }
 
+    private async Task<JsonResult> GetLeaveApprovalList(DataTableRequest request, string status, bool isCompesemtoryLeave)
+    {
+      string loggedInUserId = User.Identity.GetUserId();
+      string approvalButton = String.Empty;
+      
       IQueryable<Leave> query = db.Leaves
           .Where(x =>
-              x.IsQuotaRequest == false &&
+              x.IsQuotaRequest == isCompesemtoryLeave &&
               (x.LineManager1Id == loggedInUserId || x.LineManager2Id == loggedInUserId || x.HRBPManager == loggedInUserId));
 
-      // ---------------------------------------------
-      // Status Filter
-      // ---------------------------------------------
 
       if (!string.IsNullOrEmpty(status) && status != "all")
       {
+
         if (status == "approved")
         {
-          query = query.Where(x =>
-              x.IsAccepted1 == 1 &&
-              (x.LineManager2Id == null || x.IsAccepted2 == 1));
+          query = query.Where(x => ((!string.IsNullOrEmpty(x.HRBPManager) && x.IsHRBPAccept == true) && x.IsAccepted1 == 1 && x.IsAccepted2 == 1) || (x.IsAccepted1 == 1 && x.IsAccepted2 == 1));
         }
         else if (status == "pending")
         {
-          query = query.Where(x =>
+          query = query.Where(x => (!string.IsNullOrEmpty(x.HRBPManager) && !x.IsHRBPAccept.HasValue) ||
               x.IsAccepted1 == null ||
               (x.LineManager2Id != null && x.IsAccepted2 == null));
         }
         else if (status == "rejected")
         {
           query = query.Where(x =>
-              x.IsAccepted1 == 0 ||
-              x.IsAccepted2 == 0);
+               x.IsHRBPAccept == false || x.IsAccepted1 == 0 || x.IsAccepted2 == 0);
         }
       }
 
@@ -252,7 +251,7 @@ namespace LeaveON.Controllers
 
       var result = data.Select(x =>
       {
-        string currentStatus =String.Empty;
+        string currentStatus = String.Empty;
 
         if (x.IsHRBPAccept == false || x.IsAccepted1 == 0 || x.IsAccepted2 == 0)
         {
@@ -271,68 +270,25 @@ namespace LeaveON.Controllers
             {
               currentStatus = "Pending";
             }
-           
+
           }
           else
           {
-            if (x.IsAccepted1 == 1 && ( x.IsAccepted2 == 1))
+            if (x.IsAccepted1 == 1 && (x.IsAccepted2 == 1))
             {
               currentStatus = "Approved";
             }
-             else
+            else
             {
               currentStatus = "Pending"; currentStatus = "pending";
             }
-             
+
           }
 
         }
 
-        //  if (x.HRBPManager != null)
-        //{
-
-        //  if (x.IsHRBPAccept == true && x.IsAccepted1 == 1 && x.IsAccepted2 == 1)
-        //  {
-        //    currentStatus = "Approved";
-        //  }
-        //  else if (x.IsHRBPAccept == false || x.IsAccepted1 == 0 || x.IsAccepted2 == 0)
-        //  {
-        //    currentStatus = "Rejected";
-        //  }
-        //  else
-        //  {
-        //    currentStatus = "Pending";
-        //  }
-        //  if (x.IsHRBPAccept == true && x.IsAccepted1 == 1 && x.IsAccepted2 == 1)
-        //  {
-        //    currentStatus = "Approved";
-        //  }
-        //  else if (x.IsHRBPAccept == false ||  x.IsAccepted1 == 0 || x.IsAccepted2 == 0)
-        //  {
-        //    currentStatus = "Rejected";
-        //  }
-        //  else
-        //  {
-        //    currentStatus = "Pending";
-        //  }
-        //}
-        //else {
-
-        //  if (x.IsAccepted1 == 1 && (x.LineManager2Id == null || x.IsAccepted2 == 1))
-        //  {
-        //    currentStatus = "approved";
-        //  }
-        //  else if (x.IsAccepted1 == null || (x.LineManager2Id != null && x.IsAccepted2 == null))
-        //  {
-        //    currentStatus = "pending";
-        //  }
-        //  else if (x.IsAccepted1 == 0 || x.IsAccepted2 == 0)
-        //  {
-        //    currentStatus = "rejected";
-        //  }
-        //}
-          string managerHRBPHtml = String.Empty;
-          string manager1Html = String.Empty;
+        string managerHRBPHtml = String.Empty;
+        string manager1Html = String.Empty;
         string manager2Html = String.Empty;
         string actionHtml = "";
         bool isManager1 = currentUserId == x.LineManager1Id;
@@ -340,12 +296,12 @@ namespace LeaveON.Controllers
         bool ishrbp = currentUserId == x.HRBPManager;
         if (currentStatus == "Approved")
         {
-          managerHRBPHtml = x.HRBPManager != null?
+          managerHRBPHtml = x.HRBPManager != null ?
 
               "<p style='color:green'><b>Approved</b></p>" +
               "<p style='color:green;font-size:80%;'>" +
               (x.HRBPRemarks ?? "") +
-              "</p>":  "No";
+              "</p>" : "No";
           manager1Html =
              "<p style='color:green'><b>Approved</b></p>" +
              "<p style='color:green;font-size:80%;'>" +
@@ -357,14 +313,14 @@ namespace LeaveON.Controllers
              (x.Remarks1 ?? "") +
              "</p>";
         }
-        else  if (currentStatus == "Rejected")
+        else if (currentStatus == "Rejected")
         {
           managerHRBPHtml = x.HRBPManager != null ?
 
               "<p style='color:red'><b>Rejected</b></p>" +
               "<p style='color:red;font-size:80%;'>" +
               (x.HRBPRemarks ?? "") +
-              "</p>" : "No";
+              "</p>" : "NA";
           manager1Html =
              "<p style='color:red'><b>Rejected</b></p>" +
              "<p style='color:red;font-size:80%;'>" +
@@ -385,17 +341,23 @@ namespace LeaveON.Controllers
             // Step 1: HRBP approval
             if (ishrbp && x.IsHRBPAccept == null)
             {
-              actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
+              
+              actionHtml = isCompesemtoryLeave == true ? "<a href='" + Url.Action("EditCompensatoryQuotaResponse", new { id = x.Id }) + "'>Approve</a>" : "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
             }
             // Step 2: Line Manager 1
             else if (isManager1 && x.IsHRBPAccept == true && x.IsAccepted1 == null)
             {
-              actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
+              managerHRBPHtml =
+                "<p style='color:green'><b>Approved</b></p>" +
+              "<p style='color:green;font-size:80%;'>" +
+              (x.HRBPRemarks ?? "") +
+              "</p>";
+              actionHtml = isCompesemtoryLeave == true ? "<a href='" + Url.Action("EditCompensatoryQuotaResponse", new { id = x.Id }) + "'>Approve</a>" : "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
             }
             // Step 3: Line Manager 2
             else if (isManager2 && x.IsHRBPAccept == true && x.IsAccepted1 == 1 && x.IsAccepted2 == null)
             {
-              actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
+              actionHtml =  isCompesemtoryLeave==true ? "<a href='" + Url.Action("EditCompensatoryQuotaResponse", new { id = x.Id }) + "'>Approve</a>" : "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
             }
             // Waiting for HRBP
             else if (x.IsHRBPAccept == null)
@@ -435,12 +397,12 @@ namespace LeaveON.Controllers
             // Step 1: Line Manager 1
             if (isManager1 && x.IsAccepted1 == null)
             {
-              actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
+              actionHtml = isCompesemtoryLeave == true ? "<a href='" + Url.Action("EditCompensatoryQuotaResponse", new { id = x.Id }) + "'>Approve</a>" : "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
             }
             // Step 2: Line Manager 2
             else if (isManager2 && x.IsAccepted1 == 1 && x.IsAccepted2 == null)
             {
-              actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
+              actionHtml = isCompesemtoryLeave == true ? "<a href='" + Url.Action("EditCompensatoryQuotaResponse", new { id = x.Id }) + "'>Approve</a>" : "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
             }
             // Waiting for Manager 1
             else if (x.IsAccepted1 == null)
@@ -456,183 +418,6 @@ namespace LeaveON.Controllers
 
 
         }
-        
-
-        //if (x.HRBPManager != null && x.IsHRBPAccept==true)
-        //{
-        //    managerHRBPHtml =  
- 
-        //      "<p style='color:green'><b>Approved</b></p>" +
-        //      "<p style='color:green;font-size:80%;'>" +
-        //      (x.HRBPRemarks ?? "") +
-        //      "</p>";
-        //}
-        //else if (x.IsAccepted1 != null && x.IsAccepted1 == 0)
-        //{
-        //  managerHRBPHtml =
-        //      "<p style='color:red'><b>Rejected</b></p>" +
-        //      "<p style='color:red;font-size:80%;'>" +
-        //      (x.HRBPRemarks ?? "") +
-        //      "</p>";
-        //}
-
-     
-
-        //if (x.IsAccepted1 != null && x.IsAccepted1 > 0)
-        //{
-        //  manager1Html =
-        //      "<p style='color:green'><b>Approved</b></p>" +
-        //      "<p style='color:green;font-size:80%;'>" +
-        //      (x.Remarks1 ?? "") +
-        //      "</p>";
-        //}
-        //else if (x.IsAccepted1 != null && x.IsAccepted1 == 0)
-        //{
-        //  manager1Html =
-        //      "<p style='color:red'><b>Rejected</b></p>" +
-        //      "<p style='color:red;font-size:80%;'>" +
-        //      (x.Remarks1 ?? "") +
-        //      "</p>";
-        //}
-
-       
-
-        //if (x.IsAccepted2 != null && x.IsAccepted2 > 0)
-        //{
-        //  manager2Html =
-        //      "<p style='color:green'><b>Approved</b></p>" +
-        //      "<p style='color:green;font-size:80%;'>" +
-        //      (x.Remarks2 ?? "") +
-        //      "</p>";
-        //}
-        //else if (x.IsAccepted2 != null && x.IsAccepted2 == 0)
-        //{
-        //  manager2Html =
-        //      "<p style='color:red'><b>Rejected</b></p>" +
-        //      "<p style='color:red;font-size:80%;'>" +
-        //      (x.Remarks2 ?? "") +
-        //      "</p>";
-        //}
-
-      
-
-        //bool isManager1 = currentUserId == x.LineManager1Id;
-        //bool isManager2 = currentUserId == x.LineManager2Id;
-        //bool hrbp = currentUserId == x.HRBPManager;
-
-
-
-
-
-        //if (x.HRBPManager != null)
-        //{
-
-
-        //  if (hrbp)
-        //  {
-        //    if (x.IsHRBPAccept == null)
-        //    {
-
-        //    }
-        //  }
-        //  else if (isManager1)
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-             
-        //  }
-        //  else if (isManager2)
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  if (hrbp && x.IsHRBPAccept == null)
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  if (isManager1 && x.IsHRBPAccept == true && (x.IsAccepted1 == null))
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  if (isManager2 && x.IsAccepted1 == 1 && (x.IsAccepted2 == null))
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-
-        //  if ((isManager1 || isManager2) && x.IsHRBPAccept == null)
-        //  {
-        //    actionHtml =
-        //     "<p style='color:red;font-size:80%;'>" +"Waiting for approval from HRBP Manager </p>";
-        //  }
-        //  else if (((isManager1 || isManager2) && x.IsAccepted2 == null))
-        //  {
-        //    actionHtml =
-        //    "<p style='color:red;font-size:80%;'>" +
-        //       "Waiting for approval from  Manager 1 </p>";
-        //  }
-        //  else if ((isManager2) && x.IsAccepted2 == null)
-        //  {
-        //    actionHtml =
-        //    "<p style='color:red;font-size:80%;'>" +
-        //       "Waiting for approval from  Manager 1 </p>";
-        //  }
-
-        //}
-        //else
-        //{
-           
-        //    if (isManager1 && x.IsAccepted1 == null)
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  else if (isManager2 && x.IsAccepted2 == null && x.IsAccepted1 == 1)
-        //  {
-        //    actionHtml = "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  else if (x.IsAccepted1 == null)
-        //  {
-        //    actionHtml = x.LeaveType != "Annual Leaves" ?
-        //     "<p style='color:red;font-size:80%;'>" +
-        //        "Waiting for approval from Line Manager 1</p>"
-        //        :
-        //        "<p style='color:red;font-size:80%;'>" +
-        //        "Waiting for approval from HR Manager</p>";
-        //  }
-        //}
-
-        //if (x.LeaveType != "Annual Leaves")
-        //{
-        //  if (isManager1 && x.IsAccepted1 == null)
-        //  {
-        //    actionHtml ="<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  else if (isManager2 && x.IsAccepted2 == null && x.IsAccepted1 == 1)
-        //  {
-        //    actionHtml ="<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-        //  }
-        //  else if (x.IsAccepted1 == null)
-        //  {
-           
-        //  }
-        //}
-        //else
-        //{
-          //if (isManager1 && x.IsAccepted1 == null)
-          //{
-          //  actionHtml ="<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-          //}
-          //else if (isManager2 && x.IsAccepted2 == null && x.IsAccepted1 == 1)
-          //{
-          //  actionHtml ="<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
-          //}
-          //else if (x.IsAccepted1 == null)
-          //{
-          //  actionHtml = x.LeaveType != "Annual Leaves"?
-          //   "<p style='color:red;font-size:80%;'>" +
-          //      "Waiting for approval from Line Manager 1</p>" 
-          //      :
-          //      "<p style='color:red;font-size:80%;'>" +
-          //      "Waiting for approval from HR Manager</p>" ;
-          //}
-        //}
 
         return new
         {
@@ -640,20 +425,15 @@ namespace LeaveON.Controllers
           DateCreated = x.DateCreated.HasValue
                 ? x.DateCreated.Value.ToString("dd/MM/yyyy")
                 : "",
-
           UserName = x.UserName,
-
           JoiningDate = x.JoiningDate.HasValue
                 ? x.JoiningDate.Value.ToString("dd/MM/yyyy")
                 : "",
-
           StartDate = x.StartDate.ToString("dd/MM/yyyy"),
-                 
-                 
 
           EndDate = x.EndDate.ToString("dd/MM/yyyy"),
-                
-               
+
+
 
           x.LeaveType,
           x.TotalDays,
@@ -676,6 +456,7 @@ namespace LeaveON.Controllers
         data = result
       }, JsonRequestBehavior.AllowGet);
     }
+
     public async Task<ActionResult> QuotaResponseHistory()
     {
       //var leaves = db.Leaves.Include(l => l.LeaveType).Include(l => l.UserLeavePolicy);
@@ -689,296 +470,11 @@ namespace LeaveON.Controllers
     [HttpPost]
     public async Task<JsonResult> GetQuotaResponseHistory(DataTableRequest request, string status)
     {
-      string loggedInUserId = User.Identity.GetUserId();
 
-      var query = db.Leaves
-          .Where(x =>
-              x.IsQuotaRequest == true &&
-              (x.LineManager1Id == loggedInUserId ||
-               x.LineManager2Id == loggedInUserId));
+      return await GetLeaveApprovalList(request, status, true);
+      
 
-      // ---------------------------------------
-      // STATUS FILTER
-      // ---------------------------------------
-      if (!string.IsNullOrEmpty(status) && status != "all")
-      {
-        if (status == "approved")
-        {
-          query = query.Where(x =>
-              x.IsAccepted1 == 1 &&
-              (x.LineManager2Id == null || x.IsAccepted2 == 1));
-        }
-        else if (status == "rejected")
-        {
-          query = query.Where(x =>
-              x.IsAccepted1 == 0 ||
-              x.IsAccepted2 == 0);
-        }
-        else if (status == "pending")
-        {
-          query = query.Where(x =>
-              x.IsAccepted1 == null ||
-              (x.LineManager2Id != null && x.IsAccepted2 == null));
-        }
-      }
-
-      // ---------------------------------------
-      // TOTAL RECORDS BEFORE SEARCH
-      // ---------------------------------------
-      int recordsTotal = await query.CountAsync();
-
-      // ---------------------------------------
-      // SEARCH
-      // ---------------------------------------
-      if (!string.IsNullOrWhiteSpace(request.Search?.Value))
-      {
-        string search = request.Search.Value.Trim();
-
-        query = query.Where(x =>
-            x.AspNetUser.UserName.Contains(search) ||
-            x.LeaveType.Name.Contains(search) ||
-            x.Reason.Contains(search)
-        );
-      }
-
-      // ---------------------------------------
-      // TOTAL AFTER SEARCH
-      // ---------------------------------------
-      int recordsFiltered = await query.CountAsync();
-
-      // ---------------------------------------
-      // SORTING
-      // ---------------------------------------
-      string sortColumn = request.Columns[request.Order[0].Column].Data;
-      string sortDirection = request.Order[0].Dir;
-
-      switch (sortColumn)
-      {
-        case "DateCreated":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.DateCreated)
-              : query.OrderByDescending(x => x.DateCreated);
-          break;
-
-        case "UserName":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.AspNetUser.UserName)
-              : query.OrderByDescending(x => x.AspNetUser.UserName);
-          break;
-
-        case "JoiningDate":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.AspNetUser.JoiningDate)
-              : query.OrderByDescending(x => x.AspNetUser.JoiningDate);
-          break;
-
-        case "StartDate":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.StartDate)
-              : query.OrderByDescending(x => x.StartDate);
-          break;
-
-        case "EndDate":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.EndDate)
-              : query.OrderByDescending(x => x.EndDate);
-          break;
-
-        case "LeaveType":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.LeaveType.Name)
-              : query.OrderByDescending(x => x.LeaveType.Name);
-          break;
-
-        case "TotalDays":
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.TotalDays)
-              : query.OrderByDescending(x => x.TotalDays);
-          break;
-
-        default:
-          query = query.OrderByDescending(x => x.DateCreated);
-          break;
-      }
-
-      // ---------------------------------------
-      // PAGING + PROJECTION
-      // ---------------------------------------
-      var data = await query
-          .Skip(request.Start)
-          .Take(request.Length)
-          .Select(x => new
-          {
-            Id = x.Id,
-
-            DateCreated = x.DateCreated,
-
-            UserName = x.AspNetUser.UserName,
-
-            JoiningDate = x.AspNetUser.JoiningDate,
-
-            StartDate = x.StartDate,
-
-            EndDate = x.EndDate,
-
-            LeaveType = x.LeaveType.Name,
-
-            TotalDays = x.TotalDays,
-
-            Reason = x.Reason,
-
-            IsAccepted1 = x.IsAccepted1,
-
-            Remarks1 = x.Remarks1,
-
-            IsAccepted2 = x.IsAccepted2,
-
-            Remarks2 = x.Remarks2,
-
-            LineManager1Id = x.LineManager1Id,
-
-            LineManager2Id = x.LineManager2Id
-          })
-          .ToListAsync();
-
-      // ---------------------------------------
-      // CREATE RESPONSE
-      // ---------------------------------------
-      var result = data.Select(x =>
-      {
-        string currentUserId = loggedInUserId;
-
-        bool isManager1 = currentUserId == x.LineManager1Id;
-        bool isManager2 = currentUserId == x.LineManager2Id;
-
-        string rowStatus = "pending";
-
-        if (x.IsAccepted1 == 1 &&
-            (x.LineManager2Id == null || x.IsAccepted2 == 1))
-        {
-          rowStatus = "approved";
-        }
-        else if (x.IsAccepted1 == null ||
-                 (x.LineManager2Id != null && x.IsAccepted2 == null))
-        {
-          rowStatus = "pending";
-        }
-        else if (x.IsAccepted1 == 0 || x.IsAccepted2 == 0)
-        {
-          rowStatus = "rejected";
-        }
-
-        string manager1 = "";
-
-        if (x.IsAccepted1 != null)
-        {
-          if (x.IsAccepted1 > 0)
-          {
-            manager1 =
-                "<span style='color:green'><b>Approved</b></span>" +
-                "<br/><span style='color:green;font-size:80%;'>" +
-                (x.Remarks1 ?? "") +
-                "</span>";
-          }
-          else
-          {
-            manager1 =
-                "<span style='color:red'><b>Refused</b></span>" +
-                "<br/><span style='color:red;font-size:80%;'>" +
-                (x.Remarks1 ?? "") +
-                "</span>";
-          }
-        }
-
-        string manager2 = "";
-
-        if (x.IsAccepted2 != null)
-        {
-          if (x.IsAccepted2 > 0)
-          {
-            manager2 =
-                "<span style='color:green'><b>Approved</b></span>" +
-                "<br/><span style='color:green;font-size:80%;'>" +
-                (x.Remarks2 ?? "") +
-                "</span>";
-          }
-          else
-          {
-            manager2 =
-                "<span style='color:red'><b>Refused</b></span>" +
-                "<br/><span style='color:red;font-size:80%;'>" +
-                (x.Remarks2 ?? "") +
-                "</span>";
-          }
-        }
-
-        string action = "";
-
-        if (isManager1 && x.IsAccepted1 == null)
-        {
-          action =
-              "<a href='" +
-              Url.Action("EditCompensatoryQuotaResponse",
-                  new { id = x.Id }) +
-              "'>Approve</a>";
-        }
-        else if (isManager2 &&
-                 x.IsAccepted2 == null &&
-                 x.IsAccepted1 == 1)
-        {
-          action =
-              "<a href='" +
-              Url.Action("EditCompensatoryQuotaResponse",
-                  new { id = x.Id }) +
-              "'>Approve</a>";
-        }
-        else if (x.IsAccepted1 == null)
-        {
-          action =
-              "<span style='color:red;font-size:80%;'>" +
-              "Waiting for approval from Line Manager 1" +
-              "</span>";
-        }
-
-        return new
-        {
-          x.Id,
-          DateCreated = x.DateCreated.HasValue
-                ? x.DateCreated.Value.ToString("MM/dd/yyyy")
-                : "",
-
-          x.UserName,
-
-          JoiningDate = x.JoiningDate.HasValue
-                ? x.JoiningDate.Value.ToString("MM/dd/yyyy")
-                : "",
-
-          StartDate = x.StartDate.ToString("MM/dd/yyyy"),
-           
-
-          EndDate = x.EndDate.ToString("MM/dd/yyyy"),
-                
-
-          x.LeaveType,
-          x.TotalDays,
-          x.Reason,
-
-          Manager1 = manager1,
-          Manager2 = manager2,
-
-          Action = action,
-
-          Status = rowStatus
-        };
-      });
-
-      return Json(new
-      {
-        draw = request.Draw,
-        recordsTotal = recordsTotal,
-        recordsFiltered = recordsFiltered,
-        data = result
-      });
+       
     }
     public List<AspNetUser> GetSeniorStaff()
     {
@@ -1031,6 +527,20 @@ namespace LeaveON.Controllers
       if (User.Identity.GetUserId() == leave.HRBPManager && leave.IsHRBPAccept ==null )
       {
         isHRBPManager = true;
+        ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+      }
+
+      else if (!String.IsNullOrEmpty(leave.HRBPManager))
+      {
+        ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+        if (User.Identity.GetUserId() == leave.LineManager1Id)
+        {
+          IsLineManager1 = true;
+        }
+        else
+        {
+          IsLineManager1 = false;
+        }
       }
       else
       {
@@ -1048,7 +558,7 @@ namespace LeaveON.Controllers
 
     
       ViewBag.LineManagers = new SelectList(Seniors, "Id", "UserName");
-      ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+      //ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
       ViewBag.LeaveTypeId = new SelectList(db.LeaveTypes, "Id", "Name", leave.LeaveTypeId);
       ViewBag.JoiningDate = user != null ? (user.JoiningDate.HasValue ? String.Format(LeaveON.UtilityClasses.Constants.DateFormatDayMonthYear, user.JoiningDate.Value) : String.Empty) : String.Empty;
 
@@ -1319,11 +829,7 @@ namespace LeaveON.Controllers
       {
         return HttpNotFound();
       }
-      if (User.Identity.GetUserId() == leave.LineManager1Id || User.Identity.GetUserId() == leave.LineManager2Id)
-      {
-
-      }
-      else
+      if (!(User.Identity.GetUserId() == leave.LineManager1Id || User.Identity.GetUserId() == leave.LineManager2Id || User.Identity.GetUserId() == leave.HRBPManager))
       {
         return RedirectToAction("Index");
       }
@@ -1331,17 +837,46 @@ namespace LeaveON.Controllers
       //ViewBag.LineManager2 = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager2Id).UserName;
       List<AspNetUser> Seniors = GetSeniorStaff();
       bool IsLineManager1 = false;
-      if (User.Identity.GetUserId() == leave.LineManager1Id)
+      bool isHRBPManager = false;
+      var hrbplist = db.tblHRBPs.Where(x => x.UserID == leave.HRBPManager).ToList();
+
+      if (User.Identity.GetUserId() == leave.HRBPManager && leave.IsHRBPAccept == null)
       {
-        IsLineManager1 = true;
+        isHRBPManager = true;
+       
+      }
+      else if (!String.IsNullOrEmpty(leave.HRBPManager))
+      {
+       
+        if (User.Identity.GetUserId() == leave.LineManager1Id)
+        {
+          IsLineManager1 = true;
+        }
+        else
+        {
+          IsLineManager1 = false;
+        }
       }
       else
       {
-        IsLineManager1 = false;
+        if (User.Identity.GetUserId() == leave.LineManager1Id)
+        {
+          IsLineManager1 = true;
+        }
+        else
+        {
+          IsLineManager1 = false;
+        }
       }
+
+      ViewBag.HRBPManagerList =  hrbplist;
+      ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+      ViewBag.IsHRPBManager = isHRBPManager;
       ViewBag.IsLineManager1 = IsLineManager1;
 
+
       ViewBag.LineManagers = new SelectList(Seniors, "Id", "UserName");
+      
       ViewBag.LeaveTypeId = new SelectList(db.LeaveTypes, "Id", "Name", leave.LeaveTypeId);
       var user = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.UserId);
 
@@ -1356,7 +891,7 @@ namespace LeaveON.Controllers
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<ActionResult> EditCompensatoryQuotaResponse([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,ResponseDate1,ResponseDate2,IsAccepted1,IsAccepted2,LineManager1Id,LineManager2Id,Remarks1,Remarks2,DateCreated,DateModified,UserLeavePolicyId")] Leave leave, string IsLineManager1)
+    public async Task<ActionResult> EditCompensatoryQuotaResponse([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,ResponseDate1,ResponseDate2,IsAccepted1,IsAccepted2,LineManager1Id,LineManager2Id,Remarks1,Remarks2,DateCreated,DateModified,UserLeavePolicyId")] Leave leave, string IsLineManager1, string IsHRPBManager)
     {
       //----------------------------get new value----------------------------------------------
       //assign values to variable as we will reassing these values to the object

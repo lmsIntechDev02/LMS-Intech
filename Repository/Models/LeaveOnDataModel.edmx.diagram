@@ -20,17 +20,13 @@
         <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicy_UserLeavePolicy" />
         <EntityTypeShape EntityType="LeaveONModels.LeaveBalance" Width="1.5" PointX="15" PointY="13.5" />
         <AssociationConnector Association="LeaveONModels.FK_LeaveBalance_UserLeavePolicy" />
-        <EntityTypeShape EntityType="LeaveONModels.tblHRBP" Width="1.5" PointX="5.25" PointY="18.125" />
         <EntityTypeShape EntityType="LeaveONModels.DepartmentName" Width="1.5" PointX="7.5" PointY="32.25" />
-        <AssociationConnector Association="LeaveONModels.FK_DepartmentNames_tblHRBP" />
         <EntityTypeShape EntityType="LeaveONModels.AspNetUser" Width="1.5" PointX="12.75" PointY="11.375" />
         <AssociationConnector Association="LeaveONModels.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" />
         <AssociationConnector Association="LeaveONModels.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" />
-        <AssociationConnector Association="LeaveONModels.FK_AspNetUsers_tblHRBP" />
         <AssociationConnector Association="LeaveONModels.FK_AspNetUsers_UserLeavePolicy" />
         <AssociationConnector Association="LeaveONModels.FK_BreakHours_User" />
         <AssociationConnector Association="LeaveONModels.FK_LeaveBalance_AspNetUsers" />
-        <AssociationConnector Association="LeaveONModels.FK_tblHRBP_AspNetUsers" />
         <AssociationConnector Association="LeaveONModels.AspNetUserRoles" />
         <EntityTypeShape EntityType="LeaveONModels.AuditLog" Width="1.5" PointX="0.75" PointY="6.75" />
         <EntityTypeShape EntityType="LeaveONModels.CountryName" Width="1.5" PointX="5.25" PointY="13.625" />
@@ -39,7 +35,6 @@
         <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicy_CountryNames" />
         <EntityTypeShape EntityType="LeaveONModels.LeaveType" Width="1.5" PointX="7.5" PointY="39.125" />
         <AssociationConnector Association="LeaveONModels.FK_LeaveBalance_LeaveType" />
-        <AssociationConnector Association="LeaveONModels.FK_LeaveType_tblHRBP" />
         <AssociationConnector Association="LeaveONModels.FK_tblLeaveTypeCountry_tblLeaveTypeCountry" />
         <EntityTypeShape EntityType="LeaveONModels.Leave" Width="1.5" PointX="15" PointY="22.625" />
         <AssociationConnector Association="LeaveONModels.FK_Leave_AspNetUsers" />
@@ -49,6 +44,11 @@
         <EntityTypeShape EntityType="LeaveONModels.UserLeavePolicyDetail" Width="1.5" PointX="12.75" PointY="25.5" />
         <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicyDetail_LeaveType" />
         <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicyDetail_UserLeavePolicy" />
+        <EntityTypeShape EntityType="LeaveONModels.tblHRBP" Width="1.5" PointX="15" PointY="17.875" />
+        <AssociationConnector Association="LeaveONModels.FK_AspNetUsers_tblHRBP" />
+        <AssociationConnector Association="LeaveONModels.FK_tblHRBP_AspNetUsers" />
+        <AssociationConnector Association="LeaveONModels.FK_DepartmentNames_tblHRBP" />
+        <AssociationConnector Association="LeaveONModels.FK_LeaveType_tblHRBP" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

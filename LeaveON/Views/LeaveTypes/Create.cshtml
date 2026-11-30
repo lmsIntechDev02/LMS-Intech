@@ -29,6 +29,7 @@
     @Html.HiddenFor(k => k.Id)
 
     @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
     <div class="form-group">
       @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = " " })
 
@@ -37,7 +38,7 @@
 
     </div>
 
-    <div class="form-group">
+    @*<div class="form-group">
       @Html.LabelFor(model => model.CountryIDs, "Country")
       <b style="color:red">*</b>
 
@@ -71,7 +72,7 @@
     <div class="form-group">
       @Html.CheckBoxFor(m => m.IsCalenderDays)
       @Html.LabelFor(m => m.IsCalenderDays, "Calender Days")
-    </div>
+    </div>*@
 
 
 

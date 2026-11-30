@@ -3067,9 +3067,7 @@ namespace LeaveON.Controllers
           // In case of empty parameters or first time
           startDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1); 
           endDate = DateTime.Now; 
-
           ViewBag.Employees = new SelectList(dbLeaveOn.AspNetUsers, "BioStarEmpNum", "UserName").OrderBy(i => i.Text);
-
         }
 
         //StartDate and EndDate for display
