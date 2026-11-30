@@ -869,7 +869,7 @@ namespace LeaveON.Controllers
         }
       }
 
-      ViewBag.HRBPManagerList =  hrbplist;
+
       ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
       ViewBag.IsHRPBManager = isHRBPManager;
       ViewBag.IsLineManager1 = IsLineManager1;

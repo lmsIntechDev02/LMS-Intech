@@ -146,7 +146,8 @@
               @Html.LabelFor(model => model.HRBPManager, "HRBP Manager", htmlAttributes: new { @class = " " })
               @Html.DropDownList("HRBPManager", (IEnumerable<SelectListItem>)ViewBag.HRBPManagers, null, new { @class = "form-control", disabled = "disabled" })
               @Html.ValidationMessageFor(model => model.HRBPManager, "", new { @class = "text-danger" })
-            </div> }
+            </div> 
+            }
           if ((bool)ViewBag.IsLineManager1 == true)
           {
 
