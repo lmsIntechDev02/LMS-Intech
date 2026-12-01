@@ -12,22 +12,10 @@
   <div class="col-md-6">
     <!-- general form elements -->
     <div class="card card-primary">
-      <div class="card-
-
-
-
-
-
-
-         ">
+      <div class="card-">
         <h3 class="card-title">Apply Leave</h3>
       </div>
-      <!-- /.card-header -->
-      <!-- form start -->
-
-
-
-
+       
       <div class="card-body">
         @if (TempData["ErrorMessage"] != null)
         {
@@ -70,19 +58,14 @@
           <div class="form-group" id="hrbpEmailField" style="display: none;">
             <label for="HrbpEmail">HRBP Email</label>
             <input type="email" id="HrbpEmail" class="form-control" value="@ViewBag.HRBPEmail" disabled />
+            <input type="hidden" name="HRBPID" id="HRBPID"   value="@ViewBag.HRBPID"  />
           </div>
 
           <div class="form-group">
             @Html.LabelFor(model => model.Reason, htmlAttributes: new { @class = " " })<b style="color:red">*</b>
-
             <br>
-
-
             @Html.TextAreaFor(model => model.Reason, new { @class = "form-control", rows = "3", placeholder = "Give Reason ...", required = "required" })
-
-
             @Html.ValidationMessageFor(model => model.Reason, "", new { @class = "text-danger" })
-
           </div>
 
 
@@ -257,12 +240,21 @@
       $(document).ready(function () {
         $('#LeaveTypeId').change(function () {
           var selectedLeaveTypeId = $(this).val();
-          if (selectedLeaveTypeId === '2') { // Assuming '2' represents Annual Leave
+          if (selectedLeaveTypeId === '2')
+          { // Assuming '2' represents Annual Leave
             $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
             $('#hrbpEmailField').show();
-          } else {
+
+          }
+          else if (selectedLeaveTypeId === '1') {
             $('#LineManager2Id').parent().show(); // Show the Line Manager 2 div
             $('#hrbpEmailField').hide();
+          }
+          else
+          {
+            $('#LineManager2Id').parent().show();
+            $('#hrbpEmailField').show();  // Show the Line Manager 2 div
+            //$('#hrbpEmailField').hide();
           }
         });
       });
@@ -330,7 +322,7 @@
 
 
       $("#LineManager1Id").change(function () {
-        //$('#LineManager2Id').val($('#LineManager1Id').val());
+        
         $("#LineManager2Id")
           .val($(this).val())
           .trigger("change.select2");
@@ -339,7 +331,7 @@
       var message = "@ViewBag.PolicyAlert";
       if (message != "") {
         $("#Create :input").prop("disabled", true);
-        alert(message);
+        //alert(message);
       }
       else {
       }

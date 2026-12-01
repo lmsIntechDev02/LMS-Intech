@@ -96,6 +96,7 @@
 
                           <th style="width:32%;">Leave Type</th>
                           <th style="width:17%;">Allowed</th>
+                          <th style="width:17%;">Calender Days</th>
                           <th style="width:17%;" class="DontShowInPolicy">Taken</th>
                           <th style="width:17%;" class="DontShowInPolicy">Balance</th>
                           <th style="width:17%;" class="DontShowInLeave"> </th>
@@ -362,8 +363,10 @@
 
     });
 
-     $("#addBtn").on("click", function () {
-        $.get('@Url.Action("AddNewRow")?IndexId=' + idxId , function (data) {
+    $("#addBtn").on("click", function ()
+    {
+      $.get('@Url.Action("AddNewRow")?IndexId=' + idxId, function (data) {
+
           $("#allowedLeaves").append(data);
 
              idxId += 1;

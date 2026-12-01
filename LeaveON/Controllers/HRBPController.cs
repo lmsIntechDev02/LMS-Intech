@@ -30,6 +30,7 @@ public class HRBPController : Controller
                      UserID=k.UserID,
                      IsActive=k.IsActive,
                      HRBPID=k.ID,
+                     IsApproveLeave=k.IsLeaveApproval
                    });
 
       return View(data);
@@ -49,6 +50,7 @@ public class HRBPController : Controller
        Name = k.HRBPName,
        UserID = k.UserID,
        HRBPID = k.ID,
+       IsApproveLeave = k.IsLeaveApproval,
        IsActive = Convert.ToBoolean(k.IsActive),
      })
      .FirstOrDefault();
@@ -88,7 +90,8 @@ public class HRBPController : Controller
          Name = k.HRBPName,
          UserID = k.UserID,
          HRBPID = k.ID,
-         IsActive= k.IsActive.HasValue  ? k.IsActive.Value : false
+         IsApproveLeave = k.IsLeaveApproval,
+         IsActive = k.IsActive.HasValue  ? k.IsActive.Value : false
        })
        .FirstOrDefault();
       }
@@ -120,6 +123,7 @@ public class HRBPController : Controller
             odlitem.UserID = hrbp.UserID;
             odlitem.IsActive = hrbp.IsActive;
             odlitem.ID = hrbp.HRBPID;
+            odlitem.IsLeaveApproval = hrbp.IsApproveLeave;
           }
         
         }
@@ -128,10 +132,12 @@ public class HRBPController : Controller
           var user = db.AspNetUsers.FirstOrDefault(k => k.Id == hrbp.UserID);
          
           tbmodel.HRBPEmail = user.Email;
+     
           tbmodel.HRBPName = !String.IsNullOrEmpty(user.EmpolyeeName) ? user.EmpolyeeName : (System.Globalization.CultureInfo.CurrentCulture.TextInfo
                                          .ToTitleCase(user.Email.Split('@')[0].Replace(".", " ")));
-                   tbmodel.UserID = hrbp.UserID;
+          tbmodel.UserID = hrbp.UserID;
           tbmodel.IsActive = hrbp.IsActive;
+          tbmodel.IsLeaveApproval = hrbp.IsApproveLeave;
           db.tblHRBPs.Add(tbmodel);
         }
 

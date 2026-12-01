@@ -130,6 +130,14 @@
 
         </td>
       </tr>
+        Html.ActionLink("Delete", "Delete", new { id = item.Id });
+      }
+                  </td>
+                </tr>
+        Html.ActionLink("Delete", "Delete", new { id = item.Id });
+      }
+                  </td>
+                </tr>
 
     }
 
@@ -148,6 +156,7 @@
                       <th>Leave Type</th>
                       <th>Total Days</th>
                       <th>Reason</th>
+                      <th>HRBP Manager</th>
                       <th>Line Manager 1</th>
                       <th>Line Manager 2</th>
                       <th></th>
@@ -228,33 +237,68 @@
                     data: null,
 
                     render: function (data, type, row) {
+                      
+                      if (row.HRBPManager != null)
+                      {
+                        if (row.IsHRBPAccept != null && row.IsHRBPAccept == true)
+                        {
 
-                        if (row.IsAccepted1 != null &&
-                            row.IsAccepted1 > 0) {
-
-                            return '<span style="color:green">' +
-                                   '<b>Approved</b>' +
-                                   '</span><br />' +
-                                   '<span style="color:green;font-size:80%;">' +
-                                   (row.Remarks1 || '') +
-                                   '</span>';
+                          return '<span style="color:green">' +
+                            '<b>Approved</b>' +
+                            '</span><br />' +
+                            '<span style="color:green;font-size:80%;">' +
+                            (row.HRBPRemarks || '') +
+                            '</span>';
                         }
 
-                        if (row.IsAccepted1 != null &&
-                            row.IsAccepted1 == 0) {
+                        if (row.IsHRBPAccept != null && row.IsAccepted1 == 0) {
 
-                            return '<span style="color:red">' +
-                                   '<b>Refused</b>' +
-                                   '</span><br />' +
-                                   '<span style="color:red;font-size:80%;">' +
-                                   (row.Remarks1 || '') +
-                                   '</span>';
+                          return '<span style="color:red">' +
+                            '<b>Refused</b>' +
+                            '</span><br />' +
+                            '<span style="color:red;font-size:80%;">' +
+                            (row.HRBPRemarks || '') +
+                            '</span>';
                         }
+
+                      }
+                      else {
+                        return 'NA';
+                      }
 
                         return '';
                     }
                 },
+              {
+                data: null,
 
+                render: function (data, type, row) {
+
+                  if (row.IsAccepted1 != null &&
+                    row.IsAccepted1 > 0) {
+
+                    return '<span style="color:green">' +
+                      '<b>Approved</b>' +
+                      '</span><br />' +
+                      '<span style="color:green;font-size:80%;">' +
+                      (row.Remarks1 || '') +
+                      '</span>';
+                  }
+
+                  if (row.IsAccepted1 != null &&
+                    row.IsAccepted1 == 0) {
+
+                    return '<span style="color:red">' +
+                      '<b>Refused</b>' +
+                      '</span><br />' +
+                      '<span style="color:red;font-size:80%;">' +
+                      (row.Remarks1 || '') +
+                      '</span>';
+                  }
+
+                  return '';
+                }
+              },
                 {
                     data: null,
 

@@ -79,7 +79,8 @@
 
                             <th style="width:32%;">Leave Type</th>
                             <th style="width:17%;">Allowed</th>
-                            <th style="width:17%;"> </th>
+                            <th style="width:17%;">Calender Days</th>
+                            <th style="width:17%;"></th>
 
                           </tr>
                         </thead>
@@ -106,6 +107,20 @@
                                       @class = "form-control"@*, style = "width: 300px;"*@})
                                   </td>
                                   <td><input name="UserLeavePolicyDetail[@sNo].Allowed" value="@(item.Allowed)" class="form-control" placeholder="Allowed"> </td>
+                                 
+                                  <td>
+                                    <input type="hidden"
+                                           class="calendarDaysHidden"
+                                           name="UserLeavePolicyDetail[@sNo].IsCalenderDays"
+                                           value="@(item.IsCalenderDays == true ? "true" : "false")" />
+
+                                    <input type="checkbox"
+                                           class="calendarDaysCheckbox"
+                                           name="UserLeavePolicyDetail[@sNo].IsCalenderDays"
+                                           value="true"
+                                           checked="@(item.IsCalenderDays == true)" />
+                                  </td>
+                                  
                                   
                                   <td><a href="javascript:void(0);" class=" btn btn-danger remLeaveType">x</a></td>
                                 </tr>
@@ -290,6 +305,18 @@
 <script>
 
   $(document).ready(function () {
+
+    $(document).on('change', '.calendarDaysCheckbox', function () {
+
+      var checkbox = $(this);
+
+      var hiddenField = checkbox
+        .closest('td')
+        .find('.calendarDaysHidden');
+
+      hiddenField.val(checkbox.is(':checked') ? 'true' : 'false');
+
+    });
 
     $('#btnApply').click(function () {
       //alert($('#listDepartments').has('option').length);

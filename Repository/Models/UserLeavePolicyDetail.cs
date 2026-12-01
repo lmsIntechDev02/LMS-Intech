@@ -19,6 +19,7 @@ namespace Repository.Models
         public Nullable<int> LeaveTypeId { get; set; }
         public Nullable<int> Allowed { get; set; }
         public Nullable<int> CountryId { get; set; }
+        public Nullable<bool> IsCalenderDays { get; set; }
     
         public virtual LeaveType LeaveType { get; set; }
         public virtual UserLeavePolicy UserLeavePolicy { get; set; }
