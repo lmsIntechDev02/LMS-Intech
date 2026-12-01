@@ -104,7 +104,17 @@ namespace LeaveON.EmailSender
 
               // emailTemplate = emailTemplate.Replace("<%Link%>", "http://lms-stage.intechww.com/LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id);
               emailTemplate = emailTemplate.Replace("<%Link%>", url);
-              emailTemplate = emailTemplate.Replace("<%LineManager%>", receiver.UserName);
+              if (isHrbp == true)
+              {
+                emailTemplate = emailTemplate.Replace("<%HRBPManager%>", receiver.UserName);
+                emailTemplate = emailTemplate.Replace("<%LineManager%>", "");
+              }
+              else
+              {
+                emailTemplate = emailTemplate.Replace("<%HRBPManager%>", "");
+                emailTemplate = emailTemplate.Replace("<%LineManager%>", receiver.UserName);
+              }
+               
               break;
             }
             else
@@ -114,7 +124,17 @@ namespace LeaveON.EmailSender
               string url = string.Concat(baseUrl, "LeavesResponse/Edit/" + userLeave.Id);
               // emailTemplate = emailTemplate.Replace("<%Link%>", "http://lms-stage.intechww.com/LeavesResponse/Edit/" + userLeave.Id);
               emailTemplate = emailTemplate.Replace("<%Link%>", url);
-              emailTemplate = emailTemplate.Replace("<%LineManager%>", receiver.UserName);
+              if (isHrbp == true)
+              {
+                emailTemplate = emailTemplate.Replace("<%HRBPManager%>", receiver.UserName);
+                emailTemplate = emailTemplate.Replace("<%LineManager%>", "");
+              }
+              else
+              {
+                emailTemplate = emailTemplate.Replace("<%HRBPManager%>", "");
+                emailTemplate = emailTemplate.Replace("<%LineManager%>", receiver.UserName);
+              }
+              //emailTemplate = emailTemplate.Replace("<%LineManager%>", receiver.UserName);
               break;
             }
 
@@ -317,6 +337,9 @@ namespace LeaveON.EmailSender
         }
       }
     }
+
+   
+
   }
 
 

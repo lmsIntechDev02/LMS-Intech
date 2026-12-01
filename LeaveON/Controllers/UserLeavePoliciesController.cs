@@ -505,12 +505,7 @@ namespace LeaveON.Controllers
       //userLeavePolicy.AnnualOffDays = string.Join(",", AnnualOffDays);
       List<AnnualOffDay> oldAnnualOffs = db.AnnualOffDays.Where(x => x.UserLeavePolicyId == userLeavePolicy.Id).ToList();
 
-      //foreach (AnnualOffDay oldOff in oldAnnualOffs)
-      //{
-      //  //db.Entry(oldOff).State = EntityState.Deleted;
-      //  db.AnnualOffDays.Remove(oldOff);
-      //  //db.AnnualOffDays.re
-      //}
+       
 
       db.AnnualOffDays.RemoveRange(oldAnnualOffs);
       db.SaveChanges();
@@ -559,7 +554,7 @@ namespace LeaveON.Controllers
               //                             names.Contains(x.Name.ToLower()));
               if (dep != null)
               {
-                foreach (AspNetUser aspNetUser in dep.AspNetUsers)
+                foreach (AspNetUser aspNetUser in dep.AspNetUsers.Where(k=>k.IsActive==true && k.IsDeleted != true)).ToList())
                 {
                   //EmployeeList.Add(aspNetUser.Id);
                   aspNetUser.UserLeavePolicyId = null;
@@ -577,7 +572,7 @@ namespace LeaveON.Controllers
             foreach (string itm in DepartmentList.ToList())//get all employees of the deps, selected from UI
             {
               dep = db.CountryNames.FirstOrDefault(x => x.Name == itm);
-              foreach (AspNetUser aspNetUser in dep.AspNetUsers)
+              foreach (AspNetUser aspNetUser in dep.AspNetUsers.Where(k=>k.IsActive==true && k.IsActive ==true && k.IsDeleted != true))
               {
                 
                 aspNetUser.UserLeavePolicyId = userLeavePolicy.Id;
@@ -593,18 +588,11 @@ namespace LeaveON.Controllers
           AspNetUser user;
 
           IQueryable<AspNetUser> oldUsers = db.AspNetUsers.Where(x => x.UserLeavePolicyId == userLeavePolicy.Id);
-          //List<int> oldDeps = new List<int>();
-          //oldDeps = usersFilterd.Select(p => p.CountryId).Distinct<int>().ToList<int>();
-
-          //foreach (int itm in oldDeps)//get all employees of the deps, selected from UI
-          //{
-          //  dep = db.Countries.FirstOrDefault(x => x.Id == itm);
           if (oldUsers != null && oldUsers.Count() > 0)
           {
             foreach (AspNetUser aspNetUser in oldUsers)
             {
-              //EmployeeList.Add(aspNetUser.Id);
-              aspNetUser.UserLeavePolicyId = null;
+               
               db.AspNetUsers.Attach(aspNetUser);
               db.Entry(aspNetUser).Property(x => x.UserLeavePolicyId).IsModified = true;
             }

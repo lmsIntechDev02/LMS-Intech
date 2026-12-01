@@ -23,6 +23,7 @@ namespace LeaveON.Models
     [Required]
 
     public bool? IsActive { get; set; }
+    public bool IsApproveLeave { get; set; }
     [Required]
     public string UserID { get; set; }
 

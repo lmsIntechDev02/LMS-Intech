@@ -56,6 +56,7 @@
                       <th>Name</th>
                       <th>Email</th>
                       <th>HRBP Status</th>
+                      <th>Leave Approval</th>
                       
                       <th>Actions</th>
                     </tr>
@@ -71,7 +72,9 @@
                 <td>
                   @(item.IsActive.Value ? "Active" : "In-Active")
                 </td>
-                
+                <td>
+                  @(item.IsApproveLeave? "Active" : "In-Active")
+                </td>
                 <td>
                   @Html.ActionLink("Edit", "AddEdit",
                                 new { id = item.HRBPID },

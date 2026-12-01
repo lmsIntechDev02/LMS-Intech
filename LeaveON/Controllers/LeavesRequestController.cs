@@ -583,15 +583,19 @@ namespace LeaveON.Controllers
 
       if (currentUser.HRBPID.HasValue)
       {
-        hrbpEmail = currentUser.tblHRBP != null ?currentUser.tblHRBP.HRBPEmail:string.Empty;
+        hrbpEmail = currentUser.tblHRBP != null && currentUser.tblHRBP.IsLeaveApproval==true ?currentUser.tblHRBP.HRBPEmail:string.Empty;
+        if (currentUser.tblHRBP.IsLeaveApproval == true)
         hrbpID = currentUser.HRBPID.Value;
       }
       else
       {
         var res = db.DepartmentNames.FirstOrDefault(j => j.Name == currentUser.DepartmentName && j.tblHRBP != null);
-        if(res != null)
-        hrbpEmail = res.tblHRBP.HRBPEmail;
-        hrbpID =  res.tblHRBP.ID;
+        if (res != null)
+        {
+          hrbpEmail = res.tblHRBP.IsLeaveApproval == true ? res.tblHRBP.HRBPEmail : String.Empty;
+        if(res.tblHRBP.IsLeaveApproval == true)
+          hrbpID = res.tblHRBP.ID;
+        }
       }
 
       ViewBag.HRBPID = hrbpID;
@@ -654,17 +658,21 @@ namespace LeaveON.Controllers
       string hrbpEmail = String.Empty;
       Int32 hrbpID = 0;
 
-      if (user.HRBPID.HasValue)
+      if (currentUser.HRBPID.HasValue)
       {
-        hrbpEmail = currentUser.tblHRBP != null ? currentUser.tblHRBP.HRBPEmail : string.Empty;
-        hrbpID = currentUser.HRBPID.Value;
+        hrbpEmail = currentUser.tblHRBP != null && currentUser.tblHRBP.IsLeaveApproval == true ? currentUser.tblHRBP.HRBPEmail : string.Empty;
+        if (currentUser.tblHRBP.IsLeaveApproval == true)
+          hrbpID = currentUser.HRBPID.Value;
       }
       else
       {
         var res = db.DepartmentNames.FirstOrDefault(j => j.Name == currentUser.DepartmentName && j.tblHRBP != null);
         if (res != null)
-          hrbpEmail = res.tblHRBP.HRBPEmail;
-         hrbpID = res.tblHRBP.ID;
+        {
+          hrbpEmail = res.tblHRBP.IsLeaveApproval == true ? res.tblHRBP.HRBPEmail : String.Empty;
+          if (res.tblHRBP.IsLeaveApproval == true)
+            hrbpID = res.tblHRBP.ID;
+        }
       }
 
       ViewBag.HRBPID = hrbpID;
