@@ -161,90 +161,84 @@
       }
       else
       {
+        if (ViewBag.HRBPManagerList != null)
+  {
+    <div class="form-group">
+  @Html.LabelFor(model => model.HRBPManager, "HRBP Manager", htmlAttributes: new { @class = " " })
+  @Html.DropDownList("HRBPManager", (IEnumerable<SelectListItem>)ViewBag.HRBPManagers, null, new { @class = "form-control", disabled = "disabled" })
+  @Html.ValidationMessageFor(model => model.HRBPManager, "", new { @class = "text-danger" })
+</div>
+    } 
 
-        if ((bool)ViewBag.IsLineManager1 == true)
-        {
-          if (ViewBag.HRBPManagers != null)
-          {
-            <div class="form-group">
-              @Html.LabelFor(model => model.HRBPManager, "HRBP Manager", htmlAttributes: new { @class = " " })
-              @Html.DropDownList("HRBPManager", (IEnumerable<SelectListItem>)ViewBag.HRBPManagers, null, new { @class = "form-control", disabled = "disabled" })
-              @Html.ValidationMessageFor(model => model.HRBPManager, "", new { @class = "text-danger" })
-            </div> 
-            }
-                        <div class="form-group">
-                          @Html.LabelFor(model => model.LineManager1Id, "Line Manager 1", htmlAttributes: new { @class = " " })
+      if ((bool)ViewBag.IsLineManager1 == true)
+      {
+        
+        <div class="form-group">
+          @Html.LabelFor(model => model.LineManager1Id, "Line Manager 1", htmlAttributes: new { @class = " " })
 
-                          @*@Html.EditorFor(model => model.LineManager1Id, new { htmlAttributes = new { @class = "form-control" } })*@
-                          @Html.DropDownList("LineManager1Id", (IEnumerable<SelectListItem>)ViewBag.LineManagers, null, new { @class = "form-control", disabled = "disabled" })
-                          @Html.ValidationMessageFor(model => model.LineManager1Id, "", new { @class = "text-danger" })
+          @*@Html.EditorFor(model => model.LineManager1Id, new { htmlAttributes = new { @class = "form-control" } })*@
+          @Html.DropDownList("LineManager1Id", (IEnumerable<SelectListItem>)ViewBag.LineManagers, null, new { @class = "form-control", disabled = "disabled" })
+          @Html.ValidationMessageFor(model => model.LineManager1Id, "", new { @class = "text-danger" })
 
-                        </div>
+        </div>
 
-                        <div class="form-group">
-                          <div class="custom-radio-group">
-                            <input type="radio" name="IsAccepted1" id="rdoAccepted1" value="1" checked>
-                            <label for="rdoAccepted1" class="radio-success">
-                              <i class="fa fa-check-circle"></i>
-                              Approved
-                            </label>
+        <div class="form-group">
+          <div class="custom-radio-group">
+            <input type="radio" name="IsAccepted1" id="rdoAccepted1" value="1" checked>
+            <label for="rdoAccepted1" class="radio-success">
+              <i class="fa fa-check-circle"></i>
+              Approved
+            </label>
 
-                            <input type="radio" name="IsAccepted1" id="rdoRejected1" value="0" checked="@(ViewBag.AcceptStatus1)">
-                            <label for="rdoRejected1" class="radio-danger">
-                              <i class="fa fa-times-circle"></i>
-                              Rejected
-                            </label>
-                          </div>
-                        </div>
-                        <div class="form-group" id="divRemarks1">
-                          @Html.LabelFor(model => model.Remarks1, "Remarks", htmlAttributes: new { @class = " " })
-                          @Html.EditorFor(model => model.Remarks1, new { htmlAttributes = new { @class = "form-control", placeholder = "Remarks..." } })
-                          @Html.ValidationMessageFor(model => model.Remarks1, "", new { @class = "text-danger" })
-                        </div>
-         }
-                      else
-                      {
-                        if (ViewBag.HRBPManagers != null)
-                        {
-                          <div class="form-group">
-                            @Html.LabelFor(model => model.HRBPManager, "HRBP Manager", htmlAttributes: new { @class = " " })
-                            @Html.DropDownList("HRBPManager", (IEnumerable<SelectListItem>)ViewBag.HRBPManagers, null, new { @class = "form-control", disabled = "disabled" })
-                            @Html.ValidationMessageFor(model => model.HRBPManager, "", new { @class = "text-danger" })
-                          </div> 
-                          }
-                                      <div class="form-group">
-                                        @Html.LabelFor(model => model.LineManager1Id, "Line Manager 1", htmlAttributes: new { @class = " " })
-                                        @Html.DropDownList("LineManager1Id", (IEnumerable<SelectListItem>)ViewBag.LineManagers, null, new { @class = "form-control", disabled = "disabled" })
-                                        @Html.ValidationMessageFor(model => model.LineManager1Id, "", new { @class = "text-danger" })
-                                      </div>
+            <input type="radio" name="IsAccepted1" id="rdoRejected1" value="0" checked="@(ViewBag.AcceptStatus1)">
+            <label for="rdoRejected1" class="radio-danger">
+              <i class="fa fa-times-circle"></i>
+              Rejected
+            </label>
+          </div>
+        </div>
+        <div class="form-group" id="divRemarks1">
+          @Html.LabelFor(model => model.Remarks1, "Remarks", htmlAttributes: new { @class = " " })
+          @Html.EditorFor(model => model.Remarks1, new { htmlAttributes = new { @class = "form-control", placeholder = "Remarks..." } })
+          @Html.ValidationMessageFor(model => model.Remarks1, "", new { @class = "text-danger" })
+        </div>
+      }
+      else
+      {
+         
+        <div class="form-group">
+          @Html.LabelFor(model => model.LineManager1Id, "Line Manager 1", htmlAttributes: new { @class = " " })
+          @Html.DropDownList("LineManager1Id", (IEnumerable<SelectListItem>)ViewBag.LineManagers, null, new { @class = "form-control", disabled = "disabled" })
+          @Html.ValidationMessageFor(model => model.LineManager1Id, "", new { @class = "text-danger" })
+        </div>
 
-                                      <div class="form-group">
-                                        @Html.LabelFor(model => model.LineManager2Id, "Line Manager 2", htmlAttributes: new { @class = " " })
-                                        @Html.DropDownList("LineManager2Id", (IEnumerable<SelectListItem>)ViewBag.LineManagers, null, new { @class = "form-control", disabled = "disabled" })
-                                        @Html.ValidationMessageFor(model => model.LineManager2Id, "", new { @class = "text-danger" })
-                                      </div>
+        <div class="form-group">
+          @Html.LabelFor(model => model.LineManager2Id, "Line Manager 2", htmlAttributes: new { @class = " " })
+          @Html.DropDownList("LineManager2Id", (IEnumerable<SelectListItem>)ViewBag.LineManagers, null, new { @class = "form-control", disabled = "disabled" })
+          @Html.ValidationMessageFor(model => model.LineManager2Id, "", new { @class = "text-danger" })
+        </div>
 
-                                      <div class="form-group">
-                                        <div class="custom-radio-group">
-                                          <input type="radio" name="IsAccepted2" id="rdoAccepted2" value="1" checked>
-                                          <label for="rdoAccepted2" class="radio-success">
-                                            <i class="fa fa-check-circle"></i>
-                                            Approved
-                                          </label>
-                                          <input type="radio" name="IsAccepted2" id="rdoRejected2" value="0" checked="@(ViewBag.AcceptStatus2)">
-                                          <label for="rdoRejected2" class="radio-danger">
-                                            <i class="fa fa-times-circle"></i>
-                                            Rejected
-                                          </label>
-                                        </div>
-                                      </div>
-                                      <div class="form-group" id="divRemarks2">
-                                        @Html.LabelFor(model => model.Remarks2, "Remarks", htmlAttributes: new { @class = " " })
-                                        @Html.EditorFor(model => model.Remarks2, new { htmlAttributes = new { @class = "form-control", placeholder = "Remarks..." } })
-                                        @Html.ValidationMessageFor(model => model.Remarks2, "", new { @class = "text-danger" })
-                                      </div>
-                                    }
-           }
+        <div class="form-group">
+          <div class="custom-radio-group">
+            <input type="radio" name="IsAccepted2" id="rdoAccepted2" value="1" checked>
+            <label for="rdoAccepted2" class="radio-success">
+              <i class="fa fa-check-circle"></i>
+              Approved
+            </label>
+            <input type="radio" name="IsAccepted2" id="rdoRejected2" value="0" checked="@(ViewBag.AcceptStatus2)">
+            <label for="rdoRejected2" class="radio-danger">
+              <i class="fa fa-times-circle"></i>
+              Rejected
+            </label>
+          </div>
+        </div>
+        <div class="form-group" id="divRemarks2">
+          @Html.LabelFor(model => model.Remarks2, "Remarks", htmlAttributes: new { @class = " " })
+          @Html.EditorFor(model => model.Remarks2, new { htmlAttributes = new { @class = "form-control", placeholder = "Remarks..." } })
+          @Html.ValidationMessageFor(model => model.Remarks2, "", new { @class = "text-danger" })
+        </div>
+      }
+    }
       <div class="form-group">
         <div class="class=" card-footer">
           <input type="submit" id="sendResponse" value="Send" class="btn btn-primary" />

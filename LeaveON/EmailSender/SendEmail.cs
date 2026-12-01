@@ -154,7 +154,17 @@ namespace LeaveON.EmailSender
                   emailTemplate = emailTemplate.Replace("<%Link%>", url);
 
                 }
-                emailTemplate = emailTemplate.Replace("<%LineManager%>", sender.UserName);
+               // emailTemplate = emailTemplate.Replace("<%LineManager%>", sender.UserName);
+                if (isHrbp == true)
+                {
+                  emailTemplate = emailTemplate.Replace("<%HRBPManager%>", sender.UserName);
+                  emailTemplate = emailTemplate.Replace("<%LineManager%>", "");
+                }
+                else
+                {
+                  emailTemplate = emailTemplate.Replace("<%HRBPManager%>", "");
+                  emailTemplate = emailTemplate.Replace("<%LineManager%>", sender.UserName);
+                }
                 break;
               }
               else

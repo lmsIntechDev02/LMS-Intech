@@ -85,6 +85,12 @@ namespace LeaveON.Controllers
              x.Remarks2.Contains(search))
 
             ||
+               
+
+            (search == "Approved" &&
+             ((x.IsHRBPAccept.HasValue && x.IsHRBPAccept ==true) ||
+              (x.IsHRBPAccept.HasValue && x.IsAccepted2 > 0)))
+              ||
 
             (search == "Approved" &&
              ((x.IsAccepted1.HasValue && x.IsAccepted1 > 0) ||
@@ -255,10 +261,7 @@ namespace LeaveON.Controllers
     public async Task<ActionResult> QuotaRequestHistory()
     
     {
-      //var leaves = db.Leaves.Include(l => l.LeaveType).Include(l => l.UserLeavePolicy);
-      //string LoggedInUserId = User.Identity.GetUserId();
-      //IQueryable<Leave> leaves = db.Leaves.Where(x => x.UserId == LoggedInUserId && x.IsQuotaRequest == true).AsQueryable<Leave>();
-      //return View(await leaves.ToListAsync());
+     
       return View();
     }
     [HttpPost]
@@ -376,7 +379,10 @@ namespace LeaveON.Controllers
             Remarks1 = x.Remarks1,
 
             IsAccepted2 = x.IsAccepted2,
-            Remarks2 = x.Remarks2
+            Remarks2 = x.Remarks2,
+            HRBPManager = x.HRBPManager,
+            IsHRBPAccept = x.IsHRBPAccept,
+            HRBPRemarks = x.HRBPRemarks
           })
           .ToListAsync();
 

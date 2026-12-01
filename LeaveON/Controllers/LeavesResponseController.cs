@@ -527,12 +527,12 @@ namespace LeaveON.Controllers
       if (User.Identity.GetUserId() == leave.HRBPManager && leave.IsHRBPAccept ==null )
       {
         isHRBPManager = true;
-        ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+        
       }
 
       else if (!String.IsNullOrEmpty(leave.HRBPManager))
       {
-        ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+        
         if (User.Identity.GetUserId() == leave.LineManager1Id)
         {
           IsLineManager1 = true;
@@ -556,9 +556,9 @@ namespace LeaveON.Controllers
       ViewBag.IsHRPBManager = isHRBPManager;
       ViewBag.IsLineManager1 = IsLineManager1;
 
-    
+      ViewBag.HRBPManagerList = hrbplist;
       ViewBag.LineManagers = new SelectList(Seniors, "Id", "UserName");
-      //ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
+      ViewBag.HRBPManagers = new SelectList(hrbplist, "UserID", "HRBPName");
       ViewBag.LeaveTypeId = new SelectList(db.LeaveTypes, "Id", "Name", leave.LeaveTypeId);
       ViewBag.JoiningDate = user != null ? (user.JoiningDate.HasValue ? String.Format(LeaveON.UtilityClasses.Constants.DateFormatDayMonthYear, user.JoiningDate.Value) : String.Empty) : String.Empty;
 
@@ -604,6 +604,7 @@ namespace LeaveON.Controllers
       }
       //--------------------------------------------------
       Leave leaveOld = db.Leaves.FirstOrDefault(x => x.Id == leave.Id);
+
 
 
       if (leaveOld.LeaveTypeId == 1 || leaveOld.LeaveTypeId == 2 || leaveOld.LeaveTypeId == 10) // Casual Short Day
@@ -891,7 +892,7 @@ namespace LeaveON.Controllers
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<ActionResult> EditCompensatoryQuotaResponse([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,ResponseDate1,ResponseDate2,IsAccepted1,IsAccepted2,LineManager1Id,LineManager2Id,Remarks1,Remarks2,DateCreated,DateModified,UserLeavePolicyId")] Leave leave, string IsLineManager1, string IsHRPBManager)
+    public async Task<ActionResult> EditCompensatoryQuotaResponse([Bind(Include = "Id,UserId,LeaveTypeId,Reason,StartDate,EndDate,TotalDays,EmergencyContact,ResponseDate1,ResponseDate2,IsAccepted1,IsAccepted2,LineManager1Id,LineManager2Id,Remarks1,Remarks2,DateCreated,DateModified,UserLeavePolicyId,IsHRBPAccept,HRBPRemarks")] Leave leave, string IsLineManager1, string IsHRPBManager)
     {
       //----------------------------get new value----------------------------------------------
       //assign values to variable as we will reassing these values to the object
@@ -900,19 +901,17 @@ namespace LeaveON.Controllers
       Nullable<int> IsAccepted2 = null;
       string Remarks1 = string.Empty;
       string Remarks2 = string.Empty;
-      //DateTime startDate = leave.StartDate;
-      //DateTime endDate = leave.EndDate;
-      //decimal totalDays;
-      //if (leave.TotalDays == null)
-      //{
-      //  totalDays = (decimal)(endDate - startDate).TotalDays + 1;
-      //}
-      //else
-      //{
-      //  totalDays = leave.TotalDays.Value;
-      //}
+      Nullable<bool> IsHRPBManagerApproving = null;
 
-      if (IsLineManager1 == "True")
+      string hRBPRemarks = string.Empty;
+      if (IsHRPBManager == "True")
+      {
+        IsHRPBManagerApproving = leave.IsHRBPAccept;
+        hRBPRemarks = leave.HRBPRemarks;
+      }
+      else
+      {
+        if (IsLineManager1 == "True")
       {
         IsAccepted1 = leave.IsAccepted1;
         //if (IsAccepted1 == Consts.ApprovedWithComments) Remarks1 = (leave.Remarks1 == null) ? string.Empty : leave.Remarks1.Trim();
@@ -923,25 +922,61 @@ namespace LeaveON.Controllers
         IsAccepted2 = leave.IsAccepted2;
         //if (IsAccepted2 == Consts.ApprovedWithComments) Remarks2 = (leave.Remarks2 == null) ? string.Empty : leave.Remarks2.Trim();
         Remarks2 = leave.Remarks2;
+      } 
       }
       //--------------------------get old leave and put new values to it------------------------
       Leave leaveOld = db.Leaves.FirstOrDefault(x => x.Id == leave.Id);
       leave = leaveOld;
       //leave.TotalDays = totalDays;
       leave.TotalDays = (decimal)(leave.EndDate - leave.StartDate).TotalDays + 1;
-      if (IsLineManager1 == "True")
+
+      if (IsHRPBManagerApproving == true)
+      {
+
+
+
+        if (leave.HRBPManager == leave.LineManager1Id && leave.HRBPManager == leave.LineManager2Id)
+        {
+          leave.IsHRBPAccept = true;
+          leave.HRBPRemarks = hRBPRemarks;
+          leave.ResponseDateHr = DateTime.Now;
+
+          leave.IsAccepted1 = IsAccepted1;
+          leave.Remarks1 = Remarks1;
+          leave.ResponseDate1 = DateTime.Now;
+
+          leave.IsAccepted2 = IsAccepted1;
+          leave.Remarks2 = leave.Remarks1;
+          leave.ResponseDate2 = DateTime.Now;
+
+          if (leave.IsAccepted2 > Consts.Rejected) CalculateAndChangeLeaveBalance(ref leave);
+        }
+        else if (leave.HRBPManager == leave.LineManager1Id)
+        {
+          leave.IsHRBPAccept = true;
+          leave.HRBPRemarks = hRBPRemarks;
+          leave.ResponseDateHr = DateTime.Now;
+
+          leave.IsAccepted1 = IsAccepted1;
+          leave.Remarks1 = Remarks1;
+          leave.ResponseDate1 = DateTime.Now;
+        }
+        else
+        {
+          leave.IsHRBPAccept = true;
+          leave.HRBPRemarks = hRBPRemarks;
+          leave.ResponseDateHr = DateTime.Now;
+        }
+      }
+      else
+      {
+        if (IsLineManager1 == "True")
       {
         leave.IsAccepted1 = IsAccepted1;
         leave.Remarks1 = Remarks1;
         //if (!(string.IsNullOrEmpty(Remarks1))) leave.TotalDays = decimal.Parse(Remarks1);
         leave.ResponseDate1 = DateTime.Now;
-        //if (IsAccepted1 == Consts.ApprovedWithComments)
-        //{
-        //  leave.StartDate = startDate;
-        //  leave.EndDate = endDate;
-        //  leave.TotalDays = totalDays;
-        //}
-
+       
         if (leave.LineManager1Id == leave.LineManager2Id)
         {
           leave.IsAccepted2 = IsAccepted1;
@@ -957,23 +992,37 @@ namespace LeaveON.Controllers
         leave.IsAccepted2 = IsAccepted2;
         leave.Remarks2 = Remarks2;
         leave.ResponseDate2 = DateTime.Now;
-        //if (IsAccepted2 == Consts.ApprovedWithComments)
-        //{
-        //  leave.StartDate = startDate;
-        //  leave.EndDate = endDate;
-        //  leave.TotalDays = totalDays;
-        //}
+        
         if (leave.IsAccepted2 > Consts.Rejected) CalculateAndChangeLeaveBalanceQuota(ref leave);
 
       }
-
+    }
       if (ModelState.IsValid)
       {
         db.Entry(leave).State = EntityState.Modified;
 
         await db.SaveChangesAsync();
         //------------------------------sending mail----------------------------------------------
-        if (IsLineManager1 == "True")
+        if (IsHRPBManager == "True")
+        {
+          AspNetUser admin = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.HRBPManager);
+          SendEmail.SendEmailUsingLeavON(leave, admin, leave.AspNetUser, "LeaveResponse", true); //Approva Email
+          if (!(leave.HRBPManager == leave.LineManager1Id && leave.HRBPManager == leave.LineManager2Id))
+          {
+            if (leave.HRBPManager == leave.LineManager1Id)
+            {
+              AspNetUser admin2s = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager2Id);
+              SendEmail.SendEmailUsingLeavON(leave, leave.AspNetUser, admin2s, "LeaveRequest");
+            }
+            else
+            {
+              AspNetUser admin1 = db.AspNetUsers.FirstOrDefault(x => x.Id == leave.LineManager1Id);
+              SendEmail.SendEmailUsingLeavON(leave, leave.AspNetUser, admin1, "LeaveRequest");
+            }
+          }
+
+        }
+        else if(IsLineManager1 == "True")
         {
           if (leave.IsAccepted1 > Consts.Rejected && leave.LineManager1Id != leave.LineManager2Id)
           {
