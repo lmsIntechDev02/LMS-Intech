@@ -32,7 +32,7 @@
                 <table id="example2" class="table table-bordered table-hover dataTable dtr-inline">
                   <thead>
                     <tr>
-                      <th style="display:none;">Id</th>
+                      @*<th style="display:none;">Id</th>*@
                       <th>Request Date</th>
                       <th>Start Date</th>
                       <th>End Date</th>
@@ -85,32 +85,16 @@
          
         {
           data: 'DateCreated',
-            render: function (data) {
-              debugger
-              if (!data) return '';
-
-              var timestamp = parseInt(data.match(/\d+/)[0]);
-              return moment(timestamp).format('MM/DD/YYYY');
-           // return data ? moment(data, 'YYYY-MM-DD', true).format('MM/DD/YYYY') : '';
-          }
+         
         },
         {
           data: 'StartDate',
-          render: function (data) {
-            if(!data) return '';
-
-            var timestamp = parseInt(data.match(/\d+/)[0]);
-            return moment(timestamp).format('MM/DD/YYYY')
-          }
+         
+        
         },
         {
           data: 'EndDate',
-          render: function (data) {
-            if(!data) return '';
-
-            var timestamp = parseInt(data.match(/\d+/)[0]);
-            return moment(timestamp).format('MM/DD/YYYY')
-          }
+        
         },
         {
           data: 'LeaveTypeName'
@@ -217,7 +201,7 @@
 
 
 
-        order: [[1, 'desc']],
+        order: [[0, 'desc']],
 
         responsive: true,
 

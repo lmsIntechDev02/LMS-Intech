@@ -9,5 +9,6 @@ namespace LeaveON.UtilityClasses
   {
 
     public static string DateFormatDayMonthYear = "{0:dd/MM/yyyy}";
+    public static string DateFormatMonthDayYear = "{0:MM/dd/yyyy}";
   }
 }

@@ -32,29 +32,17 @@ namespace LeaveON.Controllers
 
     public async Task<ActionResult> Index()
     {
-      //var leaves = db.Leaves.Include(l => l.LeaveType).Include(l => l.UserLeavePolicy);
-      //string LoggedInUserId = User.Identity.GetUserId();
-      //IQueryable<Leave> leaves = db.Leaves.Where(x => x.UserId == LoggedInUserId && (x.IsQuotaRequest == false || x.IsQuotaRequest == null)).AsQueryable<Leave>();
-      //return View(await leaves.ToListAsync());
       return View();
     }
     [HttpPost]
     public async Task<JsonResult> GetLeaveHistory(DataTableRequest request)
     {
       string loggedInUserId = User.Identity.GetUserId();
-
-      // -----------------------------------------
-      // 1. Base Query
-      // -----------------------------------------
       var query = db.Leaves
           .Where(x =>
               x.UserId == loggedInUserId &&
               (x.IsQuotaRequest == false || x.IsQuotaRequest == null)
           );
-
-      // -----------------------------------------
-      // 2. Total Records
-      // -----------------------------------------
       var recordsTotal = await query.CountAsync();
 
       // -----------------------------------------
@@ -186,11 +174,11 @@ namespace LeaveON.Controllers
       {
         Id = Convert.ToInt32(x.Id),
 
-        DateCreated = x.DateCreated,
+        DateCreated =  String.Format(UtilityClasses.Constants.DateFormatMonthDayYear ,x.DateCreated),
 
-        StartDate = x.StartDate,
+        StartDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.StartDate),
 
-        EndDate = x.EndDate,
+        EndDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.EndDate),
 
         LeaveTypeName = x.LeaveType != null
               ? x.LeaveType.Name
@@ -356,9 +344,11 @@ namespace LeaveON.Controllers
           .Select(x => new
           {
             Id = x.Id,
-            RequestDate = x.DateCreated,
-            StartDate = x.StartDate,
-            EndDate = x.EndDate,
+            RequestDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.DateCreated),
+
+            StartDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.StartDate),
+
+            EndDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.EndDate),
             LeaveType = x.LeaveType.Name,
             TotalDays = x.TotalDays,
             Reason = x.Reason,

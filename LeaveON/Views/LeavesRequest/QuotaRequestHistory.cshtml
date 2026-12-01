@@ -193,47 +193,23 @@
             ordering: true,
             responsive: true,
 
-            order: [[0, "desc"]],
+            order: [[1, "desc"]],
 
             columns: [
 
                 {
                     data: "RequestDate",
-                    render: function (data) {
-
-                        if (!data)
-                            return "";
-
-                        var date = new Date(parseInt(data.replace("/Date(", "").replace(")/", "")));
-
-                        return date.toLocaleDateString();
-                    }
+                    
                 },
 
                 {
                     data: "StartDate",
-                    render: function (data) {
-
-                        if (!data)
-                            return "";
-
-                        var date = new Date(parseInt(data.replace("/Date(", "").replace(")/", "")));
-
-                        return date.toLocaleDateString();
-                    }
+                    
                 },
 
                 {
                     data: "EndDate",
-                    render: function (data) {
-
-                        if (!data)
-                            return "";
-
-                        var date = new Date(parseInt(data.replace("/Date(", "").replace(")/", "")));
-
-                        return date.toLocaleDateString();
-                    }
+                    
                 },
 
                 {
