@@ -2475,6 +2475,315 @@ namespace LeaveON.Controllers
       }
       
     }
+    public async Task<List<TimeData>> GetAttendanceSummaryExportExcel(
+      
+   string formattedStartDate,
+   string formattedEndDate,
+   List<int> userIds
+  )
+    {
+      try
+      {
+
+        DateTime startDate = DateTime.ParseExact(formattedStartDate.Trim(), "dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        DateTime endDate = DateTime.ParseExact(formattedEndDate.Trim(), "dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
+     
+        DateTime endDateExclusive = endDate.Date.AddDays(1);
+
+        // ----------------------------------------------------
+        // Base Attendance Query
+        // ----------------------------------------------------
+
+        var query =
+    from a in dbLeaveOn.AttendanceDatas
+    join u in dbLeaveOn.AspNetUsers on a.BioStarEmpNum equals u.BioStarEmpNum
+    join p in dbLeaveOn.UserLeavePolicies on u.UserLeavePolicyId equals p.Id
+    where a.CreatedDate >= startDate.Date
+          && a.CreatedDate < endDateExclusive
+          && a.BioStarEmpNum.HasValue && !String.IsNullOrEmpty(a.UserLeavePolicyID)
+          && userIds.Contains(a.BioStarEmpNum.Value)
+    select new
+    {
+      Attendance = a,
+      UserId = u.Id,
+      UserLeavePolicyId = u.UserLeavePolicyId,
+      UserWeekend = !String.IsNullOrEmpty(p.WeeklyOffDays) ? p.WeeklyOffDays : String.Empty
+    };
+
+
+      
+
+
+        // ----------------------------------------------------
+        // Group By Employee + Date
+        // Same behavior as your existing code
+        // ----------------------------------------------------
+
+        var groupedQuery =
+            query
+            .GroupBy(x => new
+            {
+              x.Attendance.BioStarEmpNum,
+              Date = DbFunctions.TruncateTime(x.Attendance.CreatedDate)
+            })
+            .Select(g => g
+                .OrderBy(x => x.Attendance.CreatedDate)
+                .FirstOrDefault());
+
+
+        int recordsFiltered = await groupedQuery.CountAsync();
+
+
+        // ----------------------------------------------------
+        // Ordering
+        // ----------------------------------------------------
+
+        string sortColumn = "Date";
+        string sortDirection = "asc";
+
+ 
+       
+ 
+
+        var pageData = await groupedQuery.ToListAsync();
+
+
+        // ----------------------------------------------------
+        // Get required dates for this page
+        // ----------------------------------------------------
+
+        var pageDates = pageData
+            .Where(x => x.Attendance.CreatedDate.HasValue)
+            .Select(x => x.Attendance.CreatedDate.Value.Date)
+            .Distinct()
+            .ToList();
+
+
+        // ----------------------------------------------------
+        // Get policies
+        // ----------------------------------------------------
+
+        var policyIds = pageData
+            .Select(x => x.UserLeavePolicyId)
+            .Where(x => x.HasValue)
+            .Select(x => x.Value)
+            .Distinct()
+            .ToList();
+
+
+        // ----------------------------------------------------
+        // Load Official Off Days once
+        // ----------------------------------------------------
+
+        var offDays = await dbLeaveOn.AnnualOffDays
+            .Where(x =>
+                x.OffDay.HasValue &&
+                x.OffDay.Value >= startDate.Date &&
+                x.OffDay.Value < endDateExclusive &&
+                x.UserLeavePolicyId.HasValue &&
+                policyIds.Contains(x.UserLeavePolicyId.Value))
+            .Select(x => new
+            {
+              Date = DbFunctions.TruncateTime(x.OffDay),
+              x.UserLeavePolicyId,
+              x.Description
+            })
+            .ToListAsync();
+
+
+        // ----------------------------------------------------
+        // User IDs for current page
+        // ----------------------------------------------------
+
+        var currentUserIds = pageData
+            .Select(x => x.UserId)
+            .Distinct()
+            .ToList();
+
+
+       
+        var leaves = await
+            (from l in dbLeaveOn.Leaves
+             join lt in dbLeaveOn.LeaveTypes
+                 on l.LeaveTypeId equals lt.Id
+             where currentUserIds.Contains(l.UserId)
+                   && l.IsAccepted1 == 1
+                   && l.IsAccepted2 == 1
+                   && DbFunctions.TruncateTime(l.StartDate) <= endDate.Date
+                   && DbFunctions.TruncateTime(l.EndDate) >= startDate.Date
+             select new
+             {
+               l.UserId,
+               StartDate = l.StartDate,
+               EndDate = l.EndDate,
+               LeaveType = lt.Name
+             })
+            .ToListAsync();
+
+
+        // ----------------------------------------------------
+        // Map result
+        // ----------------------------------------------------
+
+        var result = new List<TimeData>();
+        TimeSpan totalWorkingHours = TimeSpan.Zero;
+        TimeSpan totalHours = TimeSpan.Zero;
+        foreach (var item in pageData)
+        {
+          string weekends = item.UserWeekend;
+
+          var record = item.Attendance;
+
+          DateTime currentDate =
+              record.CreatedDate ?? DateTime.MinValue;
+
+          DateTime timeIn =
+              record.FirstPunchIn ?? DateTime.MinValue;
+          string attTimein = LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeIn, record.TimeZone);
+
+          DateTime timeOut =
+              record.LastPunchOut ??
+              (record.FirstPunchIn ?? DateTime.MinValue);
+          string attTimeOut = LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeOut, record.TimeZone);
+
+          TimeSpan totalTime = TimeSpan.Zero;
+
+
+
+          if (timeIn != DateTime.MinValue &&
+              timeOut != DateTime.MinValue)
+          {
+            totalTime = timeOut - timeIn;
+          }
+
+
+          TimeSpan workingHours = TimeSpan.Zero;
+
+          if (record.TotalWorkHours.HasValue &&
+              record.TotalWorkHours.Value > 0)
+          {
+            workingHours =
+                TimeSpan.FromSeconds(
+                    (double)record.TotalWorkHours.Value);
+          }
+
+          // Accumulate totals
+          totalWorkingHours += workingHours;
+          totalHours += totalTime;
+          string status = "Absent";
+
+
+          // Weekend
+          bool isWeakend = false;
+          if (!String.IsNullOrEmpty(weekends))
+          {
+            List<int> LstWeekEndDays = weekends.Split(',').Select(int.Parse).ToList();
+            if (LstWeekEndDays.Contains((int)currentDate.DayOfWeek))
+            {
+              isWeakend = true;
+            }
+          }
+          else
+          {
+            if (currentDate.DayOfWeek == DayOfWeek.Saturday ||
+               currentDate.DayOfWeek == DayOfWeek.Sunday)
+            {
+              isWeakend = true;
+            }
+          }
+
+          if (isWeakend)
+          {
+            status = "Weekend";
+          }
+          else
+          {
+            // Official Off Day
+            var officialOffDay = offDays.FirstOrDefault(x =>
+                x.UserLeavePolicyId == item.UserLeavePolicyId &&
+                x.Date.HasValue &&
+                x.Date.Value == currentDate.Date);
+
+            if (officialOffDay != null &&
+                !string.IsNullOrEmpty(officialOffDay.Description))
+            {
+              status = officialOffDay.Description;
+              workingHours = TimeSpan.Zero;
+            }
+            else
+            {
+              // Leave
+              var leave = leaves.FirstOrDefault(x =>
+                  x.UserId == item.UserId &&
+                  x.StartDate.Date <= currentDate.Date &&
+                  x.EndDate.Date >= currentDate.Date);
+
+              if (leave != null)
+              {
+                status = leave.LeaveType;
+
+              }
+              else if (record.IsAbsent == true)
+              {
+                status = "Absent";
+
+              }
+              else
+              {
+                status = null;
+              }
+            }
+          }
+          if (workingHours.Hours == 0 && workingHours.Minutes == 0)
+          {
+            attTimein = "-";
+            attTimeOut = "-";
+          }
+
+          result.Add(new TimeData
+          {
+            EmployeeName = record.UserName,
+
+            EmployeeNumber =
+                  record.BioStarEmpNum ?? 0,
+
+            Department =
+                  record.DepartmentName,
+
+            TimeZone =
+                  record.CountryName,
+
+            Policy =
+                  record.UserLeavePolicyID,
+
+            Date =
+                  currentDate,
+
+            Day =
+                  currentDate == DateTime.MinValue
+                      ? "N/A"
+                      : currentDate.ToString("dddd"),
+
+            AttedanceTimeIn = attTimein,
+
+            AttedanceTimeOut = attTimeOut,
+
+            TotalTime = totalTime,
+
+
+            WorkingHours = workingHours,
+          Status =status
+          });
+        }
+
+        return  result;
+      }
+      catch (Exception ex)
+      {
+        throw;
+      }
+
+    }
 
     private Task<List<TimeData>> GetAttendanceSummary(string formattedStartDate, string formattedEndDate, List<int> UserIds)
     {
@@ -4343,7 +4652,7 @@ namespace LeaveON.Controllers
         string formattedEndDate = endDate.ToString("dd-MM-yyyy");
         var User_Ids = UserIds.Select(id => int.Parse(id)).ToList();
         //   LstAttendances = await ConnectToDBandReturnAttendanceReport(formattedStartDate, formattedEndDate, User_Ids);
-        LstAttendances = await GetAttendanceSummary(formattedStartDate, formattedEndDate, User_Ids);
+        LstAttendances = await GetAttendanceSummaryExportExcel(StartDate, EndDate, User_Ids);
 
       }
       try
