@@ -99,7 +99,7 @@ namespace LeaveON.EmailSender
           case "LeaveRequest":
             if (userLeave.LeaveTypeId == Consts.CompensatoryLeaveTypeId)
             {
-              mail.Subject = sender.UserName + " posted a Leave request";
+              mail.Subject = sender.UserName + "posted a Leave request";
               string url = string.Concat(baseUrl, "LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id);
 
               // emailTemplate = emailTemplate.Replace("<%Link%>", "http://lms-stage.intechww.com/LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id);

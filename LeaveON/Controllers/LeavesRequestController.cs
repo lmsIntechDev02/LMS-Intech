@@ -37,12 +37,28 @@ namespace LeaveON.Controllers
     [HttpPost]
     public async Task<JsonResult> GetLeaveHistory(DataTableRequest request)
     {
+      return await LeaveHstory(request, false );
+    }
+
+    private async Task<JsonResult> LeaveHstory(DataTableRequest request, bool isQoutaLeave)
+    {
       string loggedInUserId = User.Identity.GetUserId();
       var query = db.Leaves
-          .Where(x =>
-              x.UserId == loggedInUserId &&
-              (x.IsQuotaRequest == false || x.IsQuotaRequest == null)
-          );
+        .Where(x => x.UserId == loggedInUserId);
+
+      if (isQoutaLeave)
+      {
+        // Quota leave: only true records
+        query = query.Where(x => x.IsQuotaRequest == true);
+      }
+      else
+      {
+        // Normal leave: false or null records
+        query = query.Where(x =>
+            x.IsQuotaRequest == false ||
+            x.IsQuotaRequest == null);
+      }
+
       var recordsTotal = await query.CountAsync();
 
       // -----------------------------------------
@@ -73,10 +89,10 @@ namespace LeaveON.Controllers
              x.Remarks2.Contains(search))
 
             ||
-               
+
 
             (search == "Approved" &&
-             ((x.IsHRBPAccept.HasValue && x.IsHRBPAccept ==true) ||
+             ((x.IsHRBPAccept.HasValue && x.IsHRBPAccept == true) ||
               (x.IsHRBPAccept.HasValue && x.IsAccepted2 > 0)))
               ||
 
@@ -180,7 +196,7 @@ namespace LeaveON.Controllers
       {
         Id = Convert.ToInt32(x.Id),
 
-        DateCreated =  String.Format(UtilityClasses.Constants.DateFormatMonthDayYear ,x.DateCreated),
+        DateCreated = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.DateCreated),
 
         StartDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.StartDate),
 
@@ -212,12 +228,12 @@ namespace LeaveON.Controllers
         HRBPRemarks = x.HRBPRemarks,
         IsHRBPAccepted = x.IsHRBPAccept,
         HRBPApprovalStatus =
-        !String.IsNullOrEmpty(x.HRBPManager)? 
-              !String.IsNullOrEmpty(x.HRBPManager) && x.IsHRBPAccept ==true
+        !String.IsNullOrEmpty(x.HRBPManager) ?
+              !String.IsNullOrEmpty(x.HRBPManager) && x.IsHRBPAccept == true
                   ? "Approved"
                   : x.IsAccepted1.HasValue && x.IsAccepted1 == 0
                       ? "Refused"
-                      : "":"NA",
+                      : "" : "NA",
 
         ApprovalStatus1 =
               x.IsAccepted1.HasValue && x.IsAccepted1 > 0
@@ -246,6 +262,7 @@ namespace LeaveON.Controllers
         data = leavehistory
       });
     }
+
     public async Task<ActionResult> QuotaRequestHistory()
     
     {
@@ -255,134 +272,151 @@ namespace LeaveON.Controllers
     [HttpPost]
     public async Task<JsonResult> GetQuotaRequestHistory(DataTableRequest request)
     {
-      string loggedInUserId = User.Identity.GetUserId();
 
-      // Base query
-      var query = db.Leaves
-          .Where(x => x.UserId == loggedInUserId &&
-                      x.IsQuotaRequest == true);
 
-      // Total records before filtering
-      int recordsTotal = await query.CountAsync();
+      return await LeaveHstory(request, true);
+      //string loggedInUserId = User.Identity.GetUserId();
 
-      // Search
-      string searchValue = request.Search?.Value;
+      //// Base query
+      //var query = db.Leaves
+      //    .Where(x => x.UserId == loggedInUserId &&
+      //                x.IsQuotaRequest == true);
 
-      if (!string.IsNullOrWhiteSpace(searchValue))
-      {
-        searchValue = searchValue.Trim();
+      //// Total records before filtering
+      //int recordsTotal = await query.CountAsync();
 
-        query = query.Where(x =>
-            x.Reason.Contains(searchValue) ||
-            x.LeaveType.Name.Contains(searchValue)
-        );
-      }
+      //// Search
+      //string searchValue = request.Search?.Value;
 
-      // Total records after filtering
-      int recordsFiltered = await query.CountAsync();
+      //if (!string.IsNullOrWhiteSpace(searchValue))
+      //{
+      //  searchValue = searchValue.Trim();
 
-      // Sorting
-      int sortColumn = 0;
-      string sortDirection = "desc";
+      //  query = query.Where(x =>
+      //      x.Reason.Contains(searchValue) ||
+      //      x.LeaveType.Name.Contains(searchValue)
+      //  );
+      //}
 
-      if (request.Order != null && request.Order.Count > 0)
-      {
-        sortColumn = request.Order[0].Column;
-        sortDirection = request.Order[0].Dir;
-      }
+      //// Total records after filtering
+      //int recordsFiltered = await query.CountAsync();
 
-      switch (sortColumn)
-      {
-        case 0:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.DateCreated)
-              : query.OrderByDescending(x => x.DateCreated);
-          break;
+      //// Sorting
+      //int sortColumn = 0;
+      //string sortDirection = "desc";
 
-        case 1:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.StartDate)
-              : query.OrderByDescending(x => x.StartDate);
-          break;
+      //if (request.Order != null && request.Order.Count > 0)
+      //{
+      //  sortColumn = request.Order[0].Column;
+      //  sortDirection = request.Order[0].Dir;
+      //}
 
-        case 2:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.EndDate)
-              : query.OrderByDescending(x => x.EndDate);
-          break;
+      //switch (sortColumn)
+      //{
+      //  case 0:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.DateCreated)
+      //        : query.OrderByDescending(x => x.DateCreated);
+      //    break;
 
-        case 3:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.LeaveType.Name)
-              : query.OrderByDescending(x => x.LeaveType.Name);
-          break;
+      //  case 1:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.StartDate)
+      //        : query.OrderByDescending(x => x.StartDate);
+      //    break;
 
-        case 4:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.TotalDays)
-              : query.OrderByDescending(x => x.TotalDays);
-          break;
+      //  case 2:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.EndDate)
+      //        : query.OrderByDescending(x => x.EndDate);
+      //    break;
 
-        case 5:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.Reason)
-              : query.OrderByDescending(x => x.Reason);
-          break;
+      //  case 3:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.LeaveType.Name)
+      //        : query.OrderByDescending(x => x.LeaveType.Name);
+      //    break;
 
-        case 6:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.IsAccepted1)
-              : query.OrderByDescending(x => x.IsAccepted1);
-          break;
+      //  case 4:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.TotalDays)
+      //        : query.OrderByDescending(x => x.TotalDays);
+      //    break;
 
-        case 7:
-          query = sortDirection == "asc"
-              ? query.OrderBy(x => x.IsAccepted2)
-              : query.OrderByDescending(x => x.IsAccepted2);
-          break;
+      //  case 5:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.Reason)
+      //        : query.OrderByDescending(x => x.Reason);
+      //    break;
 
-        default:
-          query = query.OrderByDescending(x => x.DateCreated);
-          break;
-      }
+      //  case 6:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.IsAccepted1)
+      //        : query.OrderByDescending(x => x.IsAccepted1);
+      //    break;
 
-      // Paging
-      int start = request.Start;
-      int length = request.Length;
+      //  case 7:
+      //    query = sortDirection == "asc"
+      //        ? query.OrderBy(x => x.IsAccepted2)
+      //        : query.OrderByDescending(x => x.IsAccepted2);
+      //    break;
 
-      var data = await query
-          .Skip(start)
-          .Take(length)
-          .Select(x => new
-          {
-            Id = x.Id,
-            RequestDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.DateCreated),
+      //  default:
+      //    query = query.OrderByDescending(x => x.DateCreated);
+      //    break;
+      //}
 
-            StartDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.StartDate),
+      //// Paging
+      //int start = request.Start;
+      //int length = request.Length;
+      //try
+      //{
 
-            EndDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.EndDate),
-            LeaveType = x.LeaveType.Name,
-            TotalDays = x.TotalDays,
-            Reason = x.Reason,
 
-            IsAccepted1 = x.IsAccepted1,
-            Remarks1 = x.Remarks1,
+      //var data = await query
+      //    .Skip(start)
+      //    .Take(length)
+      //    .Select(x => new
+      //    {
+      //      Id = x.Id,
+      //      RequestDate =  x.DateCreated,
 
-            IsAccepted2 = x.IsAccepted2,
-            Remarks2 = x.Remarks2,
-            HRBPManager = x.HRBPManager,
-            IsHRBPAccept = x.IsHRBPAccept,
-            HRBPRemarks = x.HRBPRemarks
-          })
-          .ToListAsync();
+      //      StartDate =  x.StartDate,
 
-      return Json(new
-      {
-        draw = request.Draw,
-        recordsTotal = recordsTotal,
-        recordsFiltered = recordsFiltered,
-        data = data
-      });
+      //      EndDate =  x.EndDate,
+      //      LeaveType = x.LeaveType.Name,
+      //      TotalDays = x.TotalDays,
+      //      Reason = x.Reason,
+
+      //      IsAccepted1 = x.IsAccepted1,
+      //      Remarks1 = x.Remarks1,
+
+      //      IsAccepted2 = x.IsAccepted2,
+      //      Remarks2 = x.Remarks2,
+      //      HRBPManager = x.HRBPManager,
+      //      IsHRBPAccept = x.IsHRBPAccept,
+      //      HRBPRemarks = x.HRBPRemarks
+      //    })
+      //    .ToListAsync();
+
+      //return Json(new
+      //{
+      //  draw = request.Draw,
+      //  recordsTotal = recordsTotal,
+      //  recordsFiltered = recordsFiltered,
+      //  data = data
+      //});
+      //}
+      //catch(Exception)
+      //{
+      //  return Json(new
+      //  {
+      //    draw = request.Draw,
+      //    recordsTotal = 0,
+      //    recordsFiltered = 0,
+      //    data = 0
+      //  });
+      //}
     }
 
     public async Task<ActionResult> LeaveReport(string StartDate, string EndDate, List<string> UserIds)

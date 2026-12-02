@@ -554,7 +554,7 @@ namespace LeaveON.Controllers
               //                             names.Contains(x.Name.ToLower()));
               if (dep != null)
               {
-                foreach (AspNetUser aspNetUser in dep.AspNetUsers.Where(k=>k.IsActive==true && k.IsDeleted != true)).ToList())
+                foreach (AspNetUser aspNetUser in dep.AspNetUsers.Where(k=>k.IsActive==true && k.IsDeleted != true).ToList())
                 {
                   //EmployeeList.Add(aspNetUser.Id);
                   aspNetUser.UserLeavePolicyId = null;

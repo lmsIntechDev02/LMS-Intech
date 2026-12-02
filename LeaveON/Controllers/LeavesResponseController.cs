@@ -301,7 +301,7 @@ namespace LeaveON.Controllers
               "<p style='color:green'><b>Approved</b></p>" +
               "<p style='color:green;font-size:80%;'>" +
               (x.HRBPRemarks ?? "") +
-              "</p>" : "No";
+              "</p>" : "NA";
           manager1Html =
              "<p style='color:green'><b>Approved</b></p>" +
              "<p style='color:green;font-size:80%;'>" +
