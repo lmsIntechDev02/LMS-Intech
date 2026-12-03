@@ -2031,22 +2031,10 @@ namespace LeaveON.Controllers
 
         DateTime startDate = DateTime.ParseExact(formattedStartDate.Trim(), "dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
         DateTime endDate = DateTime.ParseExact(formattedEndDate.Trim(), "dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
-        //DateTime startDate = DateTime.ParseExact(
-        //  formattedStartDate.Trim(),
-        //  "dd-MM-yyyy",
-        //  System.Globalization.CultureInfo.InvariantCulture);
-
-        //DateTime endDate = DateTime.ParseExact(
-        //    formattedEndDate.Trim(),
-        //    "dd-MM-yyyy",
-        //    System.Globalization.CultureInfo.InvariantCulture);
+        
 
         // Include the complete end date
         DateTime endDateExclusive = endDate.Date.AddDays(1);
-
-        // ----------------------------------------------------
-        // Base Attendance Query
-        // ----------------------------------------------------
 
         var query =
     from a in dbLeaveOn.AttendanceDatas
@@ -2064,10 +2052,6 @@ namespace LeaveON.Controllers
       UserWeekend = !String.IsNullOrEmpty(p.WeeklyOffDays) ?  p.WeeklyOffDays : String.Empty
     };
 
-
-        // ----------------------------------------------------
-        // Search
-        // ----------------------------------------------------
 
         string search = request.Search != null
             ? request.Search.Value

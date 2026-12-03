@@ -9,6 +9,7 @@ using System.Web;
 using LMS.Constants;
 using System.Data.Entity;
 using System.Configuration;
+using System.Security.Policy;
 
 namespace LeaveON.EmailSender
 {
@@ -170,7 +171,8 @@ namespace LeaveON.EmailSender
                 else
                 {
                   //"https://lms.intechww.com:1001/?ReturnUrl=https://lms.intechww.com:1002/LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id
-                  string url = string.Concat(baseUrl, "LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id);
+                  string url = string.Concat(baseUrl, "LeavesResponse/EditCompensatoryQuotaResponse");
+                    url =  BindURLByToken(userLeave, url, userLeave.Id.ToString());
                   emailTemplate = emailTemplate.Replace("<%Link%>", url);
 
                 }
@@ -285,8 +287,29 @@ namespace LeaveON.EmailSender
       }
     }//SendLeaveRequestEmail
 
+    public static string BindURLByToken(Leave leave, string baseurl, string managerID)
+    {
+      using (var db = new LeaveONEntities())
+      {
+        string token = Guid.NewGuid().ToString("N");
 
-    public static void SendsEmail(string receiverEmail, string subject, String body)
+        tblLeaveApprovalToken dd = new tblLeaveApprovalToken();
+        db.tblLeaveApprovalTokens.Add(
+            new tblLeaveApprovalToken
+            {
+              LeaveId = Convert.ToInt32(leave.Id),
+              ApproverId = managerID,
+              ApprovalToken = token,
+              IsUsed = false
+            });
+
+        string url = baseurl + "?id=" + leave.Id + "&token" + token;// Url.Action("EditCompensatoryQuotaResponse","LeavesResponse",new
+
+        return url;
+
+      }
+    }
+      public static void SendsEmail(string receiverEmail, string subject, String body)
     {
 
       MailMessage mail = new MailMessage();

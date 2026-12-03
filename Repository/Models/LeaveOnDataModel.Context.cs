@@ -46,5 +46,6 @@ namespace Repository.Models
         public virtual DbSet<Leave> Leaves { get; set; }
         public virtual DbSet<UserLeavePolicyDetail> UserLeavePolicyDetails { get; set; }
         public virtual DbSet<tblHRBP> tblHRBPs { get; set; }
+        public virtual DbSet<tblLeaveApprovalToken> tblLeaveApprovalTokens { get; set; }
     }
 }

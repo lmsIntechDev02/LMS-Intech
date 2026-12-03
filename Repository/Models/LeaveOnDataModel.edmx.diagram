@@ -49,6 +49,7 @@
         <AssociationConnector Association="LeaveONModels.FK_tblHRBP_AspNetUsers" />
         <AssociationConnector Association="LeaveONModels.FK_DepartmentNames_tblHRBP" />
         <AssociationConnector Association="LeaveONModels.FK_LeaveType_tblHRBP" />
+        <EntityTypeShape EntityType="LeaveONModels.tblLeaveApprovalToken" Width="1.5" PointX="0.75" PointY="0.75" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
