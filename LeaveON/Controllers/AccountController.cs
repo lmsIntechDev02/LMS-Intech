@@ -338,20 +338,20 @@ namespace LeaveON.Controllers
       //    },
       //    identity);
 
-      if (!string.IsNullOrWhiteSpace(returnUrl) &&
-          Url.IsLocalUrl(returnUrl))
-      {
-        return Redirect(returnUrl);
-      }
+     
 
       Session[InactivityTimeoutAttribute.LastActivityKey]
             = DateTime.UtcNow;
 
+      
+
+      if (!string.IsNullOrWhiteSpace(returnUrl) &&
+         Url.IsLocalUrl(returnUrl))
+      {
+        return Redirect(returnUrl);
+      }
       Session[InactivityTimeoutAttribute.RememberMeKey]
            = model.RememberMe;
-
-
-
       return RedirectToAction("Index", "Dashboard");
     }
 
