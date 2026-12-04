@@ -171,8 +171,8 @@ namespace LeaveON.EmailSender
                 else
                 {
                   //"https://lms.intechww.com:1001/?ReturnUrl=https://lms.intechww.com:1002/LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id
-                  string url = string.Concat(baseUrl, "LeavesResponse/EditCompensatoryQuotaResponse");
-                    url =  BindURLByToken(userLeave, url, userLeave.Id.ToString());
+                  string url = string.Concat(baseUrl, "LeavesResponse/EditCompensatoryQuotaResponse/" + userLeave.Id);
+                    //url =  BindURLByToken(userLeave, url, userLeave.Id.ToString());
                   emailTemplate = emailTemplate.Replace("<%Link%>", url);
 
                 }

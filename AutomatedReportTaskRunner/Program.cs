@@ -13,8 +13,6 @@ namespace AutomatedReportTaskRunner
         static void Main(string[] args)
         {
             Console.WriteLine("LOADING");
-
-            // Show message
             Console.WriteLine("Currently service is not available.");
             // Wait for 5 seconds (5000 milliseconds)
             Thread.Sleep(5000);
