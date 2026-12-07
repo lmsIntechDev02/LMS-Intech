@@ -53,6 +53,8 @@ namespace LeaveON.Controllers
               (x.LineManager1Id == loggedInUserId || x.LineManager2Id == loggedInUserId || x.HRBPManager == loggedInUserId));
 
 
+
+
       if (!string.IsNullOrEmpty(status) && status != "all")
       {
 
@@ -358,6 +360,17 @@ namespace LeaveON.Controllers
             else if (isManager2 && x.IsHRBPAccept == true && x.IsAccepted1 == 1 && x.IsAccepted2 == null)
             {
               actionHtml =  isCompesemtoryLeave==true ? "<a href='" + Url.Action("EditCompensatoryQuotaResponse", new { id = x.Id }) + "'>Approve</a>" : "<a href='/LeavesResponse/Edit/" + x.Id + "'>Approve</a>";
+              managerHRBPHtml =
+                 "<p style='color:green'><b>Approved</b></p>" +
+               "<p style='color:green;font-size:80%;'>" +
+               (x.HRBPRemarks ?? "") +
+               "</p>";
+
+              manager1Html =
+          "<p style='color:green'><b>Approved</b></p>" +
+          "<p style='color:green;font-size:80%;'>" +
+          (x.Remarks1 ?? "") +
+          "</p>";
             }
             // Waiting for HRBP
             else if (x.IsHRBPAccept == null)

@@ -403,7 +403,6 @@ namespace LeaveON.UtilityClasses
         )
     )
     .Select(x => new
-
     {
         Name = x.Auth.Name,
         Email = x.Auth.UserPrincipalName,
