@@ -48,8 +48,8 @@ namespace LeaveON
         AuthenticationType = DefaultAuthenticationTypes.ApplicationCookie,
         LoginPath = new PathString("/Account/Login"),
 
-       /// ExpireTimeSpan = TimeSpan.FromMinutes(2),
-           ExpireTimeSpan = TimeSpan.FromDays(7),
+         /// ExpireTimeSpan = TimeSpan.FromMinutes(2),
+            ExpireTimeSpan = TimeSpan.FromDays(7),
         CookieSecure = CookieSecureOption.Always,
            SlidingExpiration = true,
       //  CookieHttpOnly = true,

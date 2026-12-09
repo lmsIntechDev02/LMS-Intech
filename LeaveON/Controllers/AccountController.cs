@@ -165,15 +165,22 @@ namespace LeaveON.Controllers
     {
       if (User.Identity.IsAuthenticated)
       {
+        //string username = User.Identity.Name;
 
-        //  ValidateADuser(model);
+        //ValidateADuser(model);
         if (!string.IsNullOrEmpty(returnUrl) &&
             Url.IsLocalUrl(returnUrl))
         {
           return Redirect(returnUrl);
         }
+        var loggedUser = UserManager.FindByName(User.Identity.Name);
+        //for check in  db status
+       var dbuser=  db.AspNetUsers.FirstOrDefault(x => x.Id == loggedUser.Id && x.IsActive == true && x.IsDeleted != true);
 
-        return RedirectToAction("Index", "Dashboard");
+        if (dbuser != null)
+        {
+          return RedirectToAction("Index", "Dashboard");
+        }
       }
       ViewBag.ReturnUrl = returnUrl;
       LoginViewModel model = new LoginViewModel();
@@ -322,7 +329,7 @@ namespace LeaveON.Controllers
       {
         properties.ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7);
       }
-
+    
       AuthenticationManager.SignIn(properties, identity);
 
       //AuthenticationManager.SignIn(
@@ -338,20 +345,18 @@ namespace LeaveON.Controllers
       //    },
       //    identity);
 
+      Session[InactivityTimeoutAttribute.LastActivityKey]
+     = DateTime.UtcNow;
+
+
      
 
-      Session[InactivityTimeoutAttribute.LastActivityKey]
-            = DateTime.UtcNow;
-
-      
-
-      if (!string.IsNullOrWhiteSpace(returnUrl) &&
-         Url.IsLocalUrl(returnUrl))
+      if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
       {
         return Redirect(returnUrl);
       }
-      Session[InactivityTimeoutAttribute.RememberMeKey]
-           = model.RememberMe;
+
+      Session[InactivityTimeoutAttribute.RememberMeKey]= model.RememberMe;
       return RedirectToAction("Index", "Dashboard");
     }
 

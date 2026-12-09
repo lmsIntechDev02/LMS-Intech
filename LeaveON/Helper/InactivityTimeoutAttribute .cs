@@ -17,12 +17,14 @@ namespace LeaveON.Helper
 
 
 
+
   public class InactivityTimeoutAttribute : ActionFilterAttribute
   {
     public const string LastActivityKey = "LastActivityTimeUtc";
     public const string RememberMeKey = "RememberMe";
 
-    private   int TimeoutMinutes = 180;
+    private const int RememberMeTimeoutMinutes = 10080; // 7 days
+    private const int NormalTimeoutMinutes = 90;
 
     public override void OnActionExecuting(
         ActionExecutingContext filterContext)
@@ -40,21 +42,18 @@ namespace LeaveON.Helper
 
       string action = filterContext.ActionDescriptor.ActionName;
 
-      // These actions must not trigger the inactivity redirect.
+      // Exclude Account authentication actions.
       if (controller.Equals("Account",
               StringComparison.OrdinalIgnoreCase) &&
-          (action.Equals("Login",
-               StringComparison.OrdinalIgnoreCase) ||
-           action.Equals("Resume",
-               StringComparison.OrdinalIgnoreCase) ||
-           action.Equals("LogOff",
-               StringComparison.OrdinalIgnoreCase)))
+          (action.Equals("Login", StringComparison.OrdinalIgnoreCase) ||
+           action.Equals("Resume", StringComparison.OrdinalIgnoreCase) ||
+           action.Equals("LogOff", StringComparison.OrdinalIgnoreCase)))
       {
         base.OnActionExecuting(filterContext);
         return;
       }
 
-      // Count normal MVC page requests, not background AJAX polling.
+      // Ignore background AJAX requests.
       if (context.Request.IsAjaxRequest())
       {
         base.OnActionExecuting(filterContext);
@@ -69,54 +68,72 @@ namespace LeaveON.Helper
         return;
       }
 
+      // Get persistent authentication ticket.
+      var authTicket = context.GetOwinContext()
+          .Authentication
+          .AuthenticateAsync(
+              DefaultAuthenticationTypes.ApplicationCookie)
+          .GetAwaiter()
+          .GetResult();
+
+      bool rememberMe =
+          authTicket?.Properties?.IsPersistent == true;
+
+      // Save Remember Me state for other application components if needed.
+      session[RememberMeKey] = rememberMe;
+
+      int timeoutMinutes = rememberMe
+          ? RememberMeTimeoutMinutes
+          : NormalTimeoutMinutes;
+
       object value = session[LastActivityKey];
 
+      // Session may be lost after browser restart.
+      // If the persistent authentication cookie is valid,
+      // initialize the activity timestamp instead of logging out.
       if (!(value is DateTime lastActivity))
       {
-        // A missing timestamp requires the resume/login flow.
-        HandleTimeout(filterContext);
+        session[LastActivityKey] = DateTime.UtcNow;
+
+        base.OnActionExecuting(filterContext);
         return;
       }
-      bool rememberMe =
-          context.Session?[RememberMeKey] is bool remembered
-          && remembered;
 
-      TimeoutMinutes = rememberMe == true ? 10080 : 160;
-
+      // Check inactivity timeout.
       if (DateTime.UtcNow - lastActivity >=
-          TimeSpan.FromMinutes(TimeoutMinutes))
+          TimeSpan.FromMinutes(timeoutMinutes))
       {
-        HandleTimeout(filterContext);
+        HandleTimeout(filterContext, rememberMe);
         return;
       }
 
+      // Update last activity time.
       session[LastActivityKey] = DateTime.UtcNow;
 
       base.OnActionExecuting(filterContext);
     }
 
     private static void HandleTimeout(
-        ActionExecutingContext filterContext)
+        ActionExecutingContext filterContext,
+        bool rememberMe)
     {
       var context = filterContext.HttpContext;
 
-      bool rememberMe =
-          context.Session?[RememberMeKey] is bool remembered
-          && remembered;
-
       string requestedUrl = context.Request.RawUrl;
-
-      // Never pass an external URL to the resume endpoint.
-      var urlHelper = new UrlHelper(filterContext.RequestContext);
 
       if (rememberMe)
       {
+        // Redirect to Resume while retaining authentication.
+        var urlHelper = new UrlHelper(filterContext.RequestContext);
+
         string resumeUrl = urlHelper.Action(
             "Resume",
             "Account",
             new { returnUrl = requestedUrl });
 
-        filterContext.Result = new System.Web.Mvc.RedirectResult(resumeUrl);
+        filterContext.Result =
+            new System.Web.Mvc.RedirectResult(resumeUrl);
+
         return;
       }
 
@@ -137,9 +154,11 @@ namespace LeaveON.Helper
         context.Session.Remove(RememberMeKey);
       }
 
-      filterContext.Result = new System.Web.Mvc.RedirectResult(
-          VirtualPathUtility.ToAbsolute(
-              "~/Account/Login?reason=timeout"));
+      filterContext.Result =
+          new System.Web.Mvc.RedirectResult(
+              VirtualPathUtility.ToAbsolute(
+                  "~/Account/Login?reason=timeout"));
     }
   }
+
 }
