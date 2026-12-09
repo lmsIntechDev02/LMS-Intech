@@ -311,16 +311,7 @@ namespace LeaveON.UtilityClasses
             System.IO.File.AppendAllText(filePath, DateTime.Now.ToString() + Environment.NewLine);
             try
             {
-                List<string> userIds = new List<string>
-{
-    "Faizan.farooq@intechww.com",
-"Muqaddas.rehman@intechww.com",
-"M.Usama@intechww.com",
-"Haseeb.Mansoor@intechww.com",
-"shah.wali@intechww.com"
-
-
-};
+                List<string> userIds = new List<string>{"aniq.noor@intechww.com"};
 
                 using (var context = new PrincipalContext(ContextType.Domain, "intechww.com"))// "tenf.loc"))
                 {
@@ -350,11 +341,14 @@ namespace LeaveON.UtilityClasses
      //x.Auth.EmployeeId !="" &&
       x.De != null &&
       //IsActive(x.De) &&
+       x.De.Properties["facsimileTelephoneNumber"].Count > 0 &&
+         x.De.Properties["facsimileTelephoneNumber"]
+             .Cast<object>()
+           .Any(v => userIds.Contains(v.ToString().Trim()))
+           
+              &&
        x.De.Properties["userPrincipalName"].Count > 0 &&
 
-       //x.De.Properties["userPrincipalName"]
-       //     .Cast<object>()
-       //      .Any(v => userIds.Contains(v.ToString().Trim())) &&
         (
              !(x.De.Properties["distinguishedName"].Value?.ToString() ?? "")
             .Contains("OU=Disabled Objects")
