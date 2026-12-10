@@ -118,10 +118,7 @@ namespace LeaveON.Controllers
       //userLeavePolicy.AnnualOffDays = string.Join(",", AnnualOffDays);
       userLeavePolicy.DepartmentPolicy = (PolicyFor == "1") ? true : false;
 
-      //foreach (AnnualOffDay itm in AnnualOffDays)
-      //{
-      //  itm.UserLeavePolicyId = userLeavePolicy.Id;
-      //}
+      
 
       userLeavePolicy.AnnualOffDays = AnnualOffDays;
 
@@ -176,20 +173,41 @@ namespace LeaveON.Controllers
       return View(userLeavePolicy);
     }
 
-    //[HttpPost]
-    //[ValidateAntiForgeryToken]
-    //public async Task<ActionResult> Create(UserLeavePolicyViewModel userLeavePolicyViewModel)
-    //{
-    //  if (ModelState.IsValid)
-    //  {
-    //    db.UserLeavePolicies.Add(userLeavePolicyViewModel.userLeavePolicy);
-    //    await db.SaveChangesAsync();
-    //    return RedirectToAction("Index");
-    //  }
+    [HttpPost]
+  
+    public async Task<ActionResult> CheckCountryUserAssingedPolicy(List<string> countries,Int32? policyID)
+    {
+      if (ModelState.IsValid)
+      {
+        var userlist = db.AspNetUsers
+            .Where(k => countries.Any(j => j.ToString() == k.CntryName)  && k.UserLeavePolicyId != policyID) 
+            .ToList();
 
-    //  ViewBag.UserId = new SelectList(db.AspNetUsers, "Id", "Hometown", userLeavePolicyViewModel.userLeavePolicy.UserId);
-    //  return View(userLeavePolicyViewModel.userLeavePolicy);
-    //}
+        var user = userlist
+            .Where(k => k.IsActive == true && k.IsDeleted != true)
+            .GroupBy(k => new { k.UserLeavePolicyId, k.CntryName })
+            .Select(g => new
+            {
+              g.Key.UserLeavePolicyId,
+              g.Key.CntryName
+            })
+            .ToList();
+
+        return Json(new
+        {
+          success = true,
+          data = user
+        });
+      }
+
+      return Json(new
+      {
+        success = false,
+        message = "Invalid Model State"
+      });
+    }
+
+     
 
     // GET: UserLeavePolicies/Edit/5
     [Authorize(Roles = "Admin,Manager,User")]
@@ -550,22 +568,17 @@ namespace LeaveON.Controllers
             if (!string.IsNullOrEmpty(itm))
            {
               dep = db.CountryNames.FirstOrDefault(x => x.Name == itm);
-              ////var names = itm.Split(',').Select(x => x.Trim().ToLower()).ToList();
-
-              //dep = db.CountryNames
-              //        .FirstOrDefault(x => !string.IsNullOrEmpty(x.Name) &&
-              //                             names.Contains(x.Name.ToLower()));
+             
               if (dep != null)
               {
-                foreach (AspNetUser aspNetUser in dep.AspNetUsers)
+                var oldUsers = dep.AspNetUsers.Where(k => k.IsActive == true && k.IsDeleted != true);
+                foreach (AspNetUser aspNetUser in oldUsers)
                 {
-                  //EmployeeList.Add(aspNetUser.Id);
                   aspNetUser.UserLeavePolicyId = null;
                   db.AspNetUsers.Attach(aspNetUser);
                   db.Entry(aspNetUser).Property(x => x.UserLeavePolicyId).IsModified = true;
                 }
               }
-
           }
           }
 
@@ -575,7 +588,8 @@ namespace LeaveON.Controllers
             foreach (string itm in DepartmentList.ToList())//get all employees of the deps, selected from UI
             {
               dep = db.CountryNames.FirstOrDefault(x => x.Name == itm);
-              foreach (AspNetUser aspNetUser in dep.AspNetUsers)
+              var olddata = dep.AspNetUsers.Where(k => k.IsActive == true && k.IsDeleted != true  ).ToList();
+              foreach (AspNetUser aspNetUser in olddata)
               {
                 //EmployeeList.Add(aspNetUser.Id);
                 aspNetUser.UserLeavePolicyId = userLeavePolicy.Id;

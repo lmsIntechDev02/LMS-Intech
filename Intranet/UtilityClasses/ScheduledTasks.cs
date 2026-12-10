@@ -125,11 +125,7 @@ namespace LeaveON.UtilityClasses
             {
                 List<string> userIds = new List<string>
 {
-  "Faizan.farooq@intechww.com",
-"Muqaddas.rehman@intechww.com",
-"M.Usama@intechww.com",
-"Haseeb.Mansoor@intechww.com",
-"shah.wali@intechww.com"
+ "aniq.noor@intechww.com"
 
 };
 
@@ -311,7 +307,7 @@ namespace LeaveON.UtilityClasses
             System.IO.File.AppendAllText(filePath, DateTime.Now.ToString() + Environment.NewLine);
             try
             {
-                List<string> userIds = new List<string>{"aniq.noor@intechww.com"};
+                List<string> userIds = new List<string>{"3441"};
 
                 using (var context = new PrincipalContext(ContextType.Domain, "intechww.com"))// "tenf.loc"))
                 {
@@ -326,46 +322,33 @@ namespace LeaveON.UtilityClasses
                     using (var searcher = new PrincipalSearcher(userFilter))
                     {
 
-                                             ///
+   
                         var AllActiveIntechUsers = searcher.FindAll()
-    .Cast<Principal>()
-    .Select(p => new
+    .Cast<Principal>().Select(p => new
     {
         Auth = p as AuthenticablePrincipal,
         De = p.GetUnderlyingObject() as DirectoryEntry
     })
     .Where(x =>
         x.Auth != null &&
-     //x.Auth.Enabled == true &&
-
-     //x.Auth.EmployeeId !="" &&
-      x.De != null &&
-      //IsActive(x.De) &&
-       x.De.Properties["facsimileTelephoneNumber"].Count > 0 &&
-         x.De.Properties["facsimileTelephoneNumber"]
-             .Cast<object>()
-           .Any(v => userIds.Contains(v.ToString().Trim()))
-           
-              &&
-       x.De.Properties["userPrincipalName"].Count > 0 &&
-
+        x.De != null &&
+        x.De.Properties["Employeeid"].Count > 0 &&
+        x.De.Properties["Employeeid"].Cast<object>().Any(v => userIds.Contains(v.ToString().Trim())) &&
         (
-             !(x.De.Properties["distinguishedName"].Value?.ToString() ?? "")
-            .Contains("OU=Disabled Objects")
-         &&
+            !(x.De.Properties["distinguishedName"].Value?.ToString() ?? "").Contains("OU=Disabled Objects")
+                &&
             !(x.De.Properties["distinguishedName"].Value?.ToString() ?? "").Contains("OU=Disable Objects")
-
-
         )
-    )
-    //.Select(x => new
-    //{
-    //    Name = x.Auth.Name,
-    //    Email = x.Auth.UserPrincipalName,
-    //    Enabled = x.Auth.Enabled,
-    //    DistinguishedName = x.De.Properties["distinguishedName"].Value?.ToString()
-    //})
-    .ToList();
+    ).ToList();
+                        //.Select(x => new
+                        //{
+                        //    Name = x.Auth.Name,
+                        //    Email = x.Auth.UserPrincipalName,
+                        //    Enabled = x.Auth.Enabled,
+                        //    DistinguishedName = x.De.Properties["distinguishedName"].Value?.ToString()
+                        //})
+
+                        //return  ;
 
                         var inactiveUserinAd = searcher.FindAll()
     .Cast<Principal>()
@@ -377,16 +360,8 @@ namespace LeaveON.UtilityClasses
     .Where(x =>
         x.Auth != null &&
         x.De != null &&
-        // x.Auth.Enabled != true &&
-         
-       
-         
-        x.De.Properties["facsimileTelephoneNumber"].Count > 0 &&
-         //x.De.Properties["facsimileTelephoneNumber"]
-         //    .Cast<object>()
-         //  .Any(v => userIds.Contains(v.ToString().Trim()))
-           
-         //    &&
+        x.De.Properties["Employeeid"].Count > 0 &&
+        x.De.Properties["Employeeid"].Cast<object>().Any(v => userIds.Contains(v.ToString().Trim())) &&
         (
 
             (x.De.Properties["distinguishedName"].Value?.ToString() ?? "")
@@ -431,7 +406,8 @@ namespace LeaveON.UtilityClasses
                                 auth = result.Auth;
                                 bool siacc = IsActive(de);
                                 int bioStarValue = 0;
-                                var rawValue = de.Properties["facsimileTelephoneNumber"].Value;
+                                //var rawValue = de.Properties["facsimileTelephoneNumber"].Value;
+                                var rawValue = de.Properties["Employeeid"].Value;
                                 if (rawValue != null && long.TryParse(rawValue.ToString(), out long val))
                                 {
                                     if (val >= int.MinValue && val <= int.MaxValue)
@@ -450,9 +426,14 @@ namespace LeaveON.UtilityClasses
                                 string userPrincipalNameh = Convert.ToString(de.Properties["userPrincipalName"].Value);
                                 if (userIds.Any(k => k.ToLower() == userPrincipalNameh.ToLower()))
                                 {
+                                    //string faxNumber =
+                                    //   de.Properties["facsimileTelephoneNumber"].Count > 0
+                                    //       ? de.Properties["facsimileTelephoneNumber"][0].ToString()
+                                    //         : "";
+
                                     string faxNumber =
-                                       de.Properties["facsimileTelephoneNumber"].Count > 0
-                                           ? de.Properties["facsimileTelephoneNumber"][0].ToString()
+                                       de.Properties["Employeeid"].Count > 0
+                                           ? de.Properties["Employeeid"][0].ToString()
                                              : "";
 
                                     ///string sssss = auth["facsimileTelephoneNumber"].ToString();
@@ -465,11 +446,7 @@ namespace LeaveON.UtilityClasses
                                     //if (TimeDifference.TotalDays < 0) continue;
                                     try
                                     {
-
-                                      
-
-                                       
-                                        if (!string.IsNullOrEmpty(countryname))
+    if (!string.IsNullOrEmpty(countryname))
                                         { UpdateCountry(countryname); }
                                         insertedEmp += 1;
                                         InsertEmployee(de, userList);
@@ -485,7 +462,7 @@ namespace LeaveON.UtilityClasses
                                         {
                                             Name = de.Properties["cn"].Value,
                                             Department = de.Properties["department"]?.Value,
-                                            Fax = de.Properties["facsimileTelephoneNumber"]?.Value,
+                                            Fax = de.Properties["Employeeid"]?.Value,
                                             Country = de.Properties["co"]?.Value,
                                         });
                                         Console.WriteLine($"Skipping record due to exception: {ex.Message}");
@@ -638,7 +615,7 @@ namespace LeaveON.UtilityClasses
             AspNetUser emp = new AspNetUser();
 
             int? bioStarValue = 0;
-            var rawValue = de.Properties["facsimileTelephoneNumber"].Value;
+            var rawValue = de.Properties["Employeeid"].Value;
 
             if (rawValue != null && long.TryParse(rawValue.ToString(), out long val))
             {
@@ -777,7 +754,7 @@ namespace LeaveON.UtilityClasses
                     dbUser.CntryName = null;
                 }
                 dbUser.DepartmentName = Convert.ToString(de.Properties["department"].Value);
-                dbUser.BioStarEmpNum = Convert.ToInt32(de.Properties["facsimileTelephoneNumber"].Value);
+                dbUser.BioStarEmpNum = Convert.ToInt32(de.Properties["Employeeid"].Value);
                 dbUser.DateModified = DateTime.Now;
                 string dn = de.Properties["manager"]?.Value?.ToString();
                 if (dn != null)
@@ -822,8 +799,7 @@ namespace LeaveON.UtilityClasses
                             .FirstOrDefault(u => u.IsActive == true &&
                                                  u.IsDeleted != true
                                                 && !string.IsNullOrEmpty(u.EmpolyeeName) && u.EmpolyeeName.Trim().ToLower() == normalizedManagerName.Trim().ToLower()
-                                                 // && aDmanagerIDs != null &&
-                                                 //aDmanagerIDs.Any(k => k!= null && u.Id.Trim() == k.ToString().Trim())
+                                                  
                                                  );
 
                         //set  name from AD
