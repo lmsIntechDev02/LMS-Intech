@@ -187,11 +187,11 @@ namespace LeaveON.Services
      // List<tblHRBP>  hRBPsList = GetHRBPUserList()
       var legitimacyCheckers = GetLegitemacyChckers();
         List<ManagerDto> managerEmails = new List<ManagerDto>();
-         managerEmails = GetManagersIDs();
+         //managerEmails = GetManagersIDs(); commet for testing
         List<string> managerids = new List<string>();
 
       //managerids.Add("d7217d94-50fe-4c70-9f7e-6ef2b98cff3d"); //ht
-      //  managerids.Add("04a6810a-4e58-4d42-ba05-77c24b732fbb"); 
+       managerids.Add("bd11df28-0429-4aeb-a7b2-0cc6b87a9350"); 
 
       if (managerEmails.Any())
       {
@@ -207,7 +207,7 @@ namespace LeaveON.Services
         {
           var users = GetUserEmailsAndIDs(managerEmail.Id);
 
-         // users = users.Where(k => k.userId == 2299).ToList();
+           users = users.Where(k => k.userId == 2822).ToList();
 
           if (users == null || users.Count == 0)
             continue;
@@ -357,6 +357,22 @@ namespace LeaveON.Services
         DateTime currentDate = (DateTime.Now).AddDays(-1);
         workingMonthDateList = workingMonthDateList.Where(k => k.Date < currentDate.Date).ToList();
         List<DateTime> missedMonthAttendanceDateList = new List<DateTime>();
+        List <AttendanceData> mttlist = new List<AttendanceData>();
+        foreach (var item in userAttendanceMonth)
+        {
+
+          var weeklyOffDays = policy.WeeklyOffDays?
+     .Split(',')
+     .Select(x => (DayOfWeek)int.Parse(x))
+     .ToList() ?? new List<DayOfWeek>();
+
+          if (item.CreatedDate.HasValue &&
+              !weeklyOffDays.Contains(item.CreatedDate.Value.DayOfWeek))
+          {
+            mttlist.Add(item);
+          }
+        }
+        userAttendanceMonth= mttlist;
         int totalWorkingDaysCount = userAttendanceMonth.Where(k => k.TotalWorkHours.HasValue && k.TotalWorkHours.Value > 0).Count();
 
         if (workingMonthDateList.Count > totalWorkingDaysCount)
@@ -788,16 +804,16 @@ namespace LeaveON.Services
           }
           else
           {
-           mail.To.Add(managerDetail.Email);
-           //mail.To.Add("laiba.khan@intechww.com");
-         //mail.To.Add("esswaqas@hotmail.com");
+           //mail.To.Add(managerDetail.Email);
+         //  mail.To.Add("laiba.khan@intechww.com");
+         mail.To.Add("esswaqas@hotmail.com");
           }
         }
         // CC
         if (!String.IsNullOrEmpty(hrBpEmail))
         {
         
-            mail.CC.Add(hrBpEmail);
+            //mail.CC.Add(hrBpEmail);
           
         }
 
@@ -1367,31 +1383,39 @@ namespace LeaveON.Services
       // using (var context = new LeaveONEntitiesTarget())
 
       {
-        
+
         var allowedDepartments = new[]
         {
-    "AUTOMATION SOLUTIONS",
-    "FINANCE & ACCOUNTS",
-    "PROJECT QA/QC",
-    "SUPPLY CHAIN",
-    "iCSG",
-    "IIS",
-    "Factory",
-    "ELECTRICAL SOLUTIONS",
-    "Digital Solutions",
-    "WELLHEAD & SKIDS",
+    
     "IS&T",
-    "G&A",
-    "Solution Centre",
-    "Marketing",
-    "Human Resource",
-    "Cybersecurity",
-    "O&M",
-    "Project Monitoring & Control",
-    "Sales","Solution Centre"
+   
 
 
 };
+//        var allowedDepartments = new[]
+//        {
+//    "AUTOMATION SOLUTIONS",
+//    "FINANCE & ACCOUNTS",
+//    "PROJECT QA/QC",
+//    "SUPPLY CHAIN",
+//    "iCSG",
+//    "IIS",
+//    "Factory",
+//    "ELECTRICAL SOLUTIONS",
+//    "Digital Solutions",
+//    "WELLHEAD & SKIDS",
+//    "IS&T",
+//    "G&A",
+//    "Solution Centre",
+//    "Marketing",
+//    "Human Resource",
+//    "Cybersecurity",
+//    "O&M",
+//    "Project Monitoring & Control",
+//    "Sales","Solution Centre"
+
+
+//};
 
 
         var managersIDs = from u in context.AspNetUsers
