@@ -26,7 +26,7 @@
           @Html.DropDownList("Employees", null, htmlAttributes: new { @class = "form-control" })
           @Html.ValidationMessageFor(model => model.userLeavePolicy.UserId, "", new { @class = "text-danger" })*@
 
-        @Html.HiddenFor(model => model.userLeavePolicy.Id, new { htmlAttributes = new { @class = "form-control hdfID" } })
+        @Html.HiddenFor(model => model.userLeavePolicy.Id,   new { @class = "form-control hdfID" } )
       </div>
       <div class="form-group">
         @Html.LabelFor(model => model.userLeavePolicy.Description, "Description", htmlAttributes: new { @class = " " })
@@ -292,7 +292,7 @@
 
   $(document).ready(function () {
     $("#frmEditPolicy").on("submit", function (e) {
-      debugger
+      
     e.preventDefault();
 
     var form = this;
@@ -329,10 +329,12 @@
             if (response.success) {
 
                 if (response.data.length > 0) {
-
+                  debugger
                     console.log(response.data);
 
                     // Show warning or perform your required validation
+
+                  //response.data[0].CntryName
                     alert("Some users are already assigned to the selected country policies.");
 
                     return;
