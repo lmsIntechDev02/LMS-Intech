@@ -239,23 +239,48 @@
 
       $(document).ready(function () {
         $('#LeaveTypeId').change(function () {
-          var selectedLeaveTypeId = $(this).val();
-          if (selectedLeaveTypeId === '2')
-          { // Assuming '2' represents Annual Leave
-            $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
-            $('#hrbpEmailField').show();
 
-          }
-          else if (selectedLeaveTypeId === '1') {
-            $('#LineManager2Id').parent().show(); // Show the Line Manager 2 div
-            $('#hrbpEmailField').hide();
-          }
-          else
-          {
+          var selectedLeaveTypeId = $(this).val()
+
+             $.ajax({
+        url: '@Url.Action("GetLeaveDetail", "Leave")',
+        type: 'GET',
+               data: { LeavetypeID: selectedLeaveTypeId },
+        success: function (res) {
+
+          if (res.isHRBPApproval) {
             $('#LineManager2Id').parent().show();
             $('#hrbpEmailField').show();  // Show the Line Manager 2 div
-            //$('#hrbpEmailField').hide();
+
+            $('#HRBPID').val(res.hrbpID);
+            $('#HrbpEmail').val(res.hrbpEmail);
           }
+          else {
+
+          }
+
+        },
+        error: function (xhr, status, error) {
+            console.log(error);
+        }
+    });
+          //var selectedLeaveTypeId = $(this).val();
+          //if (selectedLeaveTypeId === '2')
+          //{ // Assuming '2' represents Annual Leave
+          //  $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
+          //  $('#hrbpEmailField').show();
+
+          //}
+          //else if (selectedLeaveTypeId === '1') {
+          //  $('#LineManager2Id').parent().show(); // Show the Line Manager 2 div
+          //  $('#hrbpEmailField').hide();
+          //}
+          //else
+          //{
+          //  $('#LineManager2Id').parent().show();
+          //  $('#hrbpEmailField').show();  // Show the Line Manager 2 div
+          //  //$('#hrbpEmailField').hide();
+          //}
         });
       });
 
@@ -322,7 +347,7 @@
 
 
       $("#LineManager1Id").change(function () {
-        
+
         $("#LineManager2Id")
           .val($(this).val())
           .trigger("change.select2");

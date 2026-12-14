@@ -641,6 +641,55 @@ namespace LeaveON.Controllers
       return View();
     }
 
+
+    [HttpGet]
+    public JsonResult GetLeaveDetail(int leavetypeID)
+    {
+      // Your logic here
+
+      string userId = User.Identity.GetUserId();
+      var currentUser = db.AspNetUsers.FirstOrDefault(u => u.Id == userId);
+      int policyId = currentUser.UserLeavePolicyId.GetValueOrDefault();
+
+
+
+
+
+      var isHRBPApproval = db.UserLeavePolicyDetails.FirstOrDefault(k => k.LeaveTypeId == leavetypeID && k.UserLeavePolicyId == policyId).IsHRBPApproval;
+
+      int hrbpID=0 ;
+      string hrbpEmail = string.Empty;
+      if (isHRBPApproval == true)
+      {
+        if (currentUser.HRBPID.HasValue)
+        {
+          hrbpEmail = currentUser.tblHRBP != null && currentUser.tblHRBP.IsLeaveApproval == true ? currentUser.tblHRBP.HRBPEmail : string.Empty;
+          if (currentUser.tblHRBP.IsLeaveApproval == true)
+            hrbpID = currentUser.HRBPID.Value;
+        }
+        else
+        {
+          var res = db.DepartmentNames.FirstOrDefault(j => j.Name == currentUser.DepartmentName && j.tblHRBP != null);
+          if (res != null)
+          {
+            hrbpEmail = res.tblHRBP.IsLeaveApproval == true ? res.tblHRBP.HRBPEmail : String.Empty;
+            if (res.tblHRBP.IsLeaveApproval == true)
+              hrbpID = res.tblHRBP.ID;
+          }
+        }
+      }
+      return Json(new
+      {
+        isHRBPApproval= isHRBPApproval,
+        hrbpID = hrbpID,
+        hrbpEmail = hrbpEmail,
+        
+         
+      }, JsonRequestBehavior.AllowGet);
+    }
+
+
+
     // GET: Leaves/CreateCompensatory
     public ActionResult CreateCompensatoryQuotaRequest()
     {
@@ -813,17 +862,21 @@ namespace LeaveON.Controllers
       leave.UserLeavePolicyID = leave.AspNetUser.UserLeavePolicyId;
       UserLeavePolicy policy= aspNetUsers.UserLeavePolicy;
       bool isCalenderDays = false;
+      bool isHRBPApproval = false;
       UserLeavePolicyDetail leaveDetail = policy.UserLeavePolicyDetails.FirstOrDefault(k => k.LeaveTypeId == leave.LeaveTypeId );
      if(leaveDetail !=null)
       {
         isCalenderDays = leaveDetail.IsCalenderDays ?? true;
+        isHRBPApproval = leaveDetail.IsHRBPApproval ?? true;
+         
       }
+       
       //var department = db.DepartmentNames.FirstOrDefault(k => !String.IsNullOrEmpty(aspNetUsers.DepartmentName) && k.Name.Trim().ToLower().ToString() == aspNetUsers.DepartmentName.Trim().ToLower().ToString());
       tblHRBP tblhrbp = new tblHRBP();
 
-      if(HRBPID.HasValue )
+      if(HRBPID.HasValue  && isHRBPApproval)
       {
-          tblhrbp = db.tblHRBPs.FirstOrDefault(k=>k.ID== HRBPID.Value && k.IsLeaveApproval==true);
+          tblhrbp = db.tblHRBPs.FirstOrDefault(k=>k.ID== HRBPID.Value );
           if (tblhrbp != null && leave.LeaveTypeId != 2 && leave.LeaveTypeId != 1)
           {
             leave.HRBPManager = tblhrbp.UserID;
