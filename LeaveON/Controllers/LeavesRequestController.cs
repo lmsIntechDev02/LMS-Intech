@@ -338,36 +338,107 @@ namespace LeaveON.Controllers
       int start = request.Start;
       int length = request.Length;
 
+      // -----------------------------------------
+      // 6. Get records from database
+      // -----------------------------------------
       var data = await query
-          .Skip(start)
-          .Take(length)
-          .Select(x => new
-          {
-            Id = x.Id,
-            RequestDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.DateCreated),
-
-            StartDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.StartDate),
-
-            EndDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.EndDate),
-            LeaveType = x.LeaveType.Name,
-            TotalDays = x.TotalDays,
-            Reason = x.Reason,
-
-            IsAccepted1 = x.IsAccepted1,
-            Remarks1 = x.Remarks1,
-
-            IsAccepted2 = x.IsAccepted2,
-            Remarks2 = x.Remarks2
-          })
+          .Skip(request.Start)
+          .Take(request.Length)
           .ToListAsync();
 
-      return Json(new
+      // -----------------------------------------
+      // 7. Convert to ViewModel AFTER ToListAsync
+      //    NO DbFunctions here
+      // -----------------------------------------
+      var leavehistory = data.Select(x => new LeaveListViewModel
+      {
+        Id = Convert.ToInt32(x.Id),
+
+        DateCreated = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.DateCreated),
+
+        StartDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.StartDate),
+
+        EndDate = String.Format(UtilityClasses.Constants.DateFormatMonthDayYear, x.EndDate),
+
+        LeaveTypeName = x.LeaveType != null
+              ? x.LeaveType.Name
+              : "",
+
+        IsShortLeave = x.IsShortLeave ?? false,
+
+        TotalDays = x.TotalDays,
+
+        // IMPORTANT:
+        // This is normal C# calculation.
+        TotalHours = x.IsShortLeave == true
+              ? (x.EndDate - x.StartDate).TotalHours
+              : 0,
+
+        Reason = x.Reason,
+
+        IsAccepted1 = x.IsAccepted1,
+
+        Remarks1 = x.Remarks1,
+
+        IsAccepted2 = x.IsAccepted2,
+
+        Remarks2 = x.Remarks2,
+
+        ApprovalStatus1 =
+              x.IsAccepted1.HasValue && x.IsAccepted1 > 0
+                  ? "Approved"
+                  : x.IsAccepted1.HasValue && x.IsAccepted1 == 0
+                      ? "Refused"
+                      : "",
+
+        ApprovalStatus2 =
+              x.IsAccepted2.HasValue && x.IsAccepted2 > 0
+                  ? "Approved"
+                  : x.IsAccepted2.HasValue && x.IsAccepted2 == 0
+                      ? "Refused"
+                      : ""
+
+      }).ToList();
+
+      // -----------------------------------------
+      // 8. Return DataTable response
+      // -----------------------------------------
+      return Json(new DataTableResponse<LeaveListViewModel>
       {
         draw = request.Draw,
         recordsTotal = recordsTotal,
         recordsFiltered = recordsFiltered,
-        data = data
+        data = leavehistory
       });
+
+      //var data = await query
+      //    .Skip(start)
+      //    .Take(length)
+      //    .Select(x => new
+      //    {
+      //      Id = x.Id,
+      //      RequestDate = x.DateCreated.HasValue ? UtilityClasses.Constants.FormatDate(Convert.ToDateTime( x.DateCreated.Value)): String.Empty,
+      //      StartDate =   UtilityClasses.Constants.FormatDate(Convert.ToDateTime(x.StartDate)),
+      //      EndDate =  UtilityClasses.Constants.FormatDate(Convert.ToDateTime(x.EndDate)),
+      //      LeaveType = x.LeaveType.Name,
+      //      TotalDays = x.TotalDays,
+      //      Reason = x.Reason,
+
+      //      IsAccepted1 = x.IsAccepted1,
+      //      Remarks1 = x.Remarks1,
+
+      //      IsAccepted2 = x.IsAccepted2,
+      //      Remarks2 = x.Remarks2
+      //    })
+      //    .ToListAsync();
+
+      //return Json(new
+      //{
+      //  draw = request.Draw,
+      //  recordsTotal = recordsTotal,
+      //  recordsFiltered = recordsFiltered,
+      //  data = data
+      //});
     }
 
     public async Task<ActionResult> LeaveReport(string StartDate, string EndDate, List<string> UserIds)

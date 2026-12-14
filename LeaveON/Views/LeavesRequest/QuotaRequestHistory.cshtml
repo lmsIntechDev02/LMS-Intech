@@ -136,24 +136,22 @@
 
   </table>-->
 
-                <table id="example2"
-                       class="table table-bordered table-hover  "
-                       style="width:100%">
-
+                <table id="example2" class="table table-bordered table-hover dataTable dtr-inline">
                   <thead>
                     <tr>
+                      @*<th style="display:none;">Id</th>*@
                       <th>Request Date</th>
                       <th>Start Date</th>
                       <th>End Date</th>
                       <th>Leave Type</th>
-                      <th>Total Days</th>
+                      <th>Days/Hours</th>
                       <th>Reason</th>
                       <th>Line Manager 1</th>
                       <th>Line Manager 2</th>
-                      <th></th>
+
                     </tr>
                   </thead>
-
+                  <tbody></tbody>
                 </table>
 
 
@@ -170,136 +168,154 @@
 
 <!-- page script -->
 <script>
-    $(document).ready(function () {
 
-        $('#example2').DataTable({
+  $(function () {
 
-            processing: true,
-            serverSide: true,
+    $('#example2').DataTable({
 
-            ajax: {
-                url: '@Url.Action("GetQuotaRequestHistory", "LeavesRequest")',
+        processing: true,
+        serverSide: true,
+        searching: true,
+        ordering: true,
+      pageLength: 10,
+      responsive: true,
+      autoWidth: false,
+
+        ajax: {
+            url: '@Url.Action("GetQuotaRequestHistory", "LeavesRequest")',
                 type: 'POST'
-            },
+      },
+        columns: [
 
-            pageLength: 10,
+        {
+          data: 'DateCreated',
 
-            lengthMenu: [
-                [10, 25, 50, 100],
-                [10, 25, 50, 100]
-            ],
+        },
+        {
+          data: 'StartDate',
 
-            searching: true,
-            ordering: true,
-            responsive: true,
 
-            order: [[1, "desc"]],
+        },
+        {
+          data: 'EndDate',
 
-            columns: [
+        },
+        {
+          data: 'LeaveTypeName'
+          },
 
-                {
-                    data: "RequestDate",
-                    
-                },
+          {
+            data: null,
+            render: function (data, type, row) {
 
-                {
-                    data: "StartDate",
-                    
-                },
+              if (row.IsShortLeave == false) {
+                return `${row.TotalDays} Day(s)`;
+              }
+              else {
+                return `${row.TotalHours} Hour(s)`;
+              }
 
-                {
-                    data: "EndDate",
-                    
-                },
 
-                {
-                    data: "LeaveType"
-                },
 
-                {
-                    data: "TotalDays"
-                },
+              return '';
+            }
+          },
+        {
+          data: 'Reason'
+        },
+        {
+          //data: 'ApprovalStatus1'
+          data: null,
+          render: function (data, type, row) {
+            if (row.ApprovalStatus1 == 'Refused') {
 
-                {
-                    data: "Reason"
-                },
 
-                {
-                    data: null,
+              return `
+                            <p style="color:red">
+                                <b>${row.ApprovalStatus1}</b>
+                            </p>
+                            <p style="color:red;font-size:80%;">
+                                ${row.remarks1 || ''}
+                            </p>`;
+            }
+            else {
+              return `
+                            <p style="color:green">
+                                <b>${row.ApprovalStatus1}</b>
+                            </p>
+                            <p style="color:green;font-size:80%;">
+                                ${row.remarks1 || ''}
+                            </p>`;
+            }
 
-                    render: function (data, type, row) {
 
-                        if (row.IsAccepted1 != null &&
-                            row.IsAccepted1 > 0) {
 
-                            return '<span style="color:green">' +
-                                   '<b>Approved</b>' +
-                                   '</span><br />' +
-                                   '<span style="color:green;font-size:80%;">' +
-                                   (row.Remarks1 || '') +
-                                   '</span>';
-                        }
 
-                        if (row.IsAccepted1 != null &&
-                            row.IsAccepted1 == 0) {
 
-                            return '<span style="color:red">' +
-                                   '<b>Refused</b>' +
-                                   '</span><br />' +
-                                   '<span style="color:red;font-size:80%;">' +
-                                   (row.Remarks1 || '') +
-                                   '</span>';
-                        }
 
-                        return '';
-                    }
-                },
 
-                {
-                    data: null,
+          }
+          },
+          {
+            //data: 'ApprovalStatus1'
+            data: null,
+            render: function (data, type, row) {
 
-                    render: function (data, type, row) {
+              if (row.ApprovalStatus2 == 'Refused') {
 
-                        if (row.IsAccepted2 != null &&
-                            row.IsAccepted2 > 0) {
 
-                            return '<span style="color:green">' +
-                                   '<b>Approved</b>' +
-                                   '</span><br />' +
-                                   '<span style="color:green;font-size:80%;">' +
-                                   (row.Remarks2 || '') +
-                                   '</span>';
-                        }
+              return `
+                            <p style="color:red">
+                                <b>${row.ApprovalStatus2}</b>
+                            </p>
+                            <p style="color:red;font-size:80%;">
+                                ${row.Remarks2 || ''}
+                            </p>`;
+            }
+             else
+             {
+              return `
+                            <p style="color:green">
+                                <b>${row.ApprovalStatus2}</b>
+                            </p>
+                            <p style="color:green;font-size:80%;">
+                                ${row.Remarks2 || ''}
+                            </p>`;
+            }
 
-                        if (row.IsAccepted2 != null &&
-                            row.IsAccepted2 == 0) {
 
-                            return '<span style="color:red">' +
-                                   '<b>Refused</b>' +
-                                   '</span><br />' +
-                                   '<span style="color:red;font-size:80%;">' +
-                                   (row.Remarks2 || '') +
-                                   '</span>';
-                        }
 
-                        return '';
-                    }
-                },
 
-                {
-                    data: null,
-                    orderable: false,
-                    searchable: false,
-                    render: function (data, type, row) {
 
-                        return '';
-                    }
-                }
+            }
+          },
 
-            ]
 
-        });
+        //{
+        //    data: 'Id',
+        //    orderable: false,
+        //    searchable: false,
+        //  render: function (data)
+        //  {
 
+        //        return '';
+        //    }
+        //}
+    ],
+
+
+
+        order: [[0, 'desc']],
+
+        responsive: true,
+
+        language: {
+            processing: "Loading..."
+        }
     });
+
+
+  });
+
 </script>
 
