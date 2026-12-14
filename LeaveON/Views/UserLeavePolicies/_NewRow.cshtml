@@ -11,15 +11,22 @@
 
   <td>
     @*<input type="hidden"
-           class="calendarDaysHidden"
-           name="UserLeavePolicyDetail[@Model].IsCalenderDays"
-           value="@(item.IsCalenderDays == true ? "true" : "false")" />*@
+      class="calendarDaysHidden"
+      name="UserLeavePolicyDetail[@Model].IsCalenderDays"
+      value="@(item.IsCalenderDays == true ? "true" : "false")" />*@
 
     <input type="checkbox"
            class="calendarDaysCheckbox"
            name="UserLeavePolicyDetail[@Model].IsCalenderDays"
-           value="true"
-            />
+           value="true" />
+  </td>
+  <td>
+     
+
+    <input type="checkbox"
+           class="calendarDaysCheckbox"
+           name="UserLeavePolicyDetail[@Model].IsHRBPApproval"
+           value="true" />
   </td>
 
   <td class=""> <a href="javascript:void(0);" class=" btn btn-danger removeRow">x</a></td>

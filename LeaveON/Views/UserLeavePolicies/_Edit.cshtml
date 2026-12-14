@@ -80,6 +80,7 @@
                             <th style="width:32%;">Leave Type</th>
                             <th style="width:17%;">Allowed</th>
                             <th style="width:17%;">Calender Days</th>
+                            <th style="width:17%;">HRBP Approval</th>
                             <th style="width:17%;"></th>
 
                           </tr>
@@ -119,6 +120,18 @@
                                            name="UserLeavePolicyDetail[@sNo].IsCalenderDays"
                                            value="true"
                                            checked="@(item.IsCalenderDays == true)" />
+                                  </td>
+                                  <td>
+                                    <input type="hidden"
+                                           class="hrbpApprovalHidden"
+                                           name="UserLeavePolicyDetail[@sNo].IsHRBPApproval"
+                                           value="@(item.IsHRBPApproval == true ? "true" : "false")" />
+
+                                    <input type="checkbox"
+                                           class="hrbpApprovalCheckbox"
+                                           name="UserLeavePolicyDetail[@sNo].IsHRBPApproval"
+                                           value="true"
+                                           checked="@(item.IsHRBPApproval == true)" />
                                   </td>
                                   
                                   
@@ -313,6 +326,18 @@
       var hiddenField = checkbox
         .closest('td')
         .find('.calendarDaysHidden');
+
+      hiddenField.val(checkbox.is(':checked') ? 'true' : 'false');
+
+    });
+
+    $(document).on('change', '.hrbpApprovalCheckbox', function () {
+
+      var checkbox = $(this);
+
+      var hiddenField = checkbox
+        .closest('td')
+        .find('.hrbpApprovalHidden');
 
       hiddenField.val(checkbox.is(':checked') ? 'true' : 'false');
 

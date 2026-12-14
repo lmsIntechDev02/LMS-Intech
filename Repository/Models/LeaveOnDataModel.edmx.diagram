@@ -41,15 +41,15 @@
         <AssociationConnector Association="LeaveONModels.FK_Leave_CreatedBy_AspNetUsers" />
         <AssociationConnector Association="LeaveONModels.FK_Leave_ModifiedBy_AspNetUsers" />
         <AssociationConnector Association="LeaveONModels.FK_Leave_LeaveType" />
-        <EntityTypeShape EntityType="LeaveONModels.UserLeavePolicyDetail" Width="1.5" PointX="12.75" PointY="25.5" />
-        <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicyDetail_LeaveType" />
-        <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicyDetail_UserLeavePolicy" />
         <EntityTypeShape EntityType="LeaveONModels.tblHRBP" Width="1.5" PointX="15" PointY="17.875" />
         <AssociationConnector Association="LeaveONModels.FK_AspNetUsers_tblHRBP" />
         <AssociationConnector Association="LeaveONModels.FK_tblHRBP_AspNetUsers" />
         <AssociationConnector Association="LeaveONModels.FK_DepartmentNames_tblHRBP" />
         <AssociationConnector Association="LeaveONModels.FK_LeaveType_tblHRBP" />
         <EntityTypeShape EntityType="LeaveONModels.tblLeaveApprovalToken" Width="1.5" PointX="0.75" PointY="0.75" />
+        <EntityTypeShape EntityType="LeaveONModels.UserLeavePolicyDetail" Width="1.5" PointX="12.75" PointY="25.5" />
+        <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicyDetail_LeaveType" />
+        <AssociationConnector Association="LeaveONModels.FK_UserLeavePolicyDetail_UserLeavePolicy" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

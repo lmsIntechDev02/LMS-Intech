@@ -288,12 +288,6 @@ namespace LeaveON.Services
                            .ToList();
       }
 
-
-
-
-
-
-
       var cDate = DateTime.Today;
 
       var attendanceYear = context.AttendanceDatas

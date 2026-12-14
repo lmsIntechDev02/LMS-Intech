@@ -34,8 +34,8 @@ namespace Repository.Models
         public virtual ICollection<tblLeaveTypeCountry> tblLeaveTypeCountries { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Leave> Leaves { get; set; }
+        public virtual tblHRBP tblHRBP { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<UserLeavePolicyDetail> UserLeavePolicyDetails { get; set; }
-        public virtual tblHRBP tblHRBP { get; set; }
     }
 }
