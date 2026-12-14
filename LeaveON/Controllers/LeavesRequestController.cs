@@ -572,16 +572,13 @@ namespace LeaveON.Controllers
       else
       {
         DateTime effectiveStart = (joiningDate > fiscalStart) ? joiningDate : fiscalStart;
-
-        // Total months
         workedMonths = ((fiscalEnd.Year - effectiveStart.Year) * 12 + fiscalEnd.Month - effectiveStart.Month + 1);
       }
-       
+      var userploicyList = db.UserLeavePolicyDetails.Where(lb => lb.UserLeavePolicyId == policyId).ToList();
 
-
-      int? assignedLeaveQuota = policyId != null
-                    ? db.UserLeavePolicyDetails
-                        .Where(lb => lb.UserLeavePolicyId == policyId &&
+      int ? assignedLeaveQuota = policyId != null
+                    ? userploicyList
+                        .Where(lb => 
                                      (lb.LeaveTypeId == 1 || lb.LeaveTypeId == 2))
                         .Select(lb => (int?)lb.Allowed)
                         .Sum() ?? 0
@@ -589,7 +586,11 @@ namespace LeaveON.Controllers
       // Prorated Leave Calculation
       double proratedLeaves = (workedMonths / 12.0) * (assignedLeaveQuota ?? 0);
       int proratedLeave;
-
+      bool? isHRBPApproval= false ;
+      if (userploicyList.Count() > 0 && filtereLeaves.Count()>0)
+      {
+        isHRBPApproval = userploicyList.FirstOrDefault(k => k.LeaveTypeId.ToString() == filtereLeaves.FirstOrDefault().Value).IsHRBPApproval;
+       }
 
       // Round to nearest whole number or keep decimal
       //proratedLeaves = Math.Round(proratedLeaves, 2); 
@@ -608,7 +609,7 @@ namespace LeaveON.Controllers
       if (currentUser.HRBPID.HasValue)
       {
         hrbpEmail = currentUser.tblHRBP != null && currentUser.tblHRBP.IsLeaveApproval==true ?currentUser.tblHRBP.HRBPEmail:string.Empty;
-        if (currentUser.tblHRBP.IsLeaveApproval == true)
+       // if (currentUser.tblHRBP.IsLeaveApproval == true)
         hrbpID = currentUser.HRBPID.Value;
       }
       else
@@ -617,7 +618,7 @@ namespace LeaveON.Controllers
         if (res != null)
         {
           hrbpEmail = res.tblHRBP.IsLeaveApproval == true ? res.tblHRBP.HRBPEmail : String.Empty;
-        if(res.tblHRBP.IsLeaveApproval == true)
+       // if(res.tblHRBP.IsLeaveApproval == true)
           hrbpID = res.tblHRBP.ID;
         }
       }
@@ -625,8 +626,8 @@ namespace LeaveON.Controllers
       ViewBag.HRBPID = hrbpID;
       ViewBag.HRBPEmail = !string.IsNullOrEmpty(hrbpEmail) ? hrbpEmail : "HRBP email not available";
 
-       
 
+      ViewBag.ISHRBPApproval = isHRBPApproval;
 
 
       ViewBag.proratedLeave = proratedLeave;
@@ -664,7 +665,7 @@ namespace LeaveON.Controllers
         if (currentUser.HRBPID.HasValue)
         {
           hrbpEmail = currentUser.tblHRBP != null && currentUser.tblHRBP.IsLeaveApproval == true ? currentUser.tblHRBP.HRBPEmail : string.Empty;
-          if (currentUser.tblHRBP.IsLeaveApproval == true)
+          //if (currentUser.tblHRBP.IsLeaveApproval == true)
             hrbpID = currentUser.HRBPID.Value;
         }
         else
@@ -672,9 +673,9 @@ namespace LeaveON.Controllers
           var res = db.DepartmentNames.FirstOrDefault(j => j.Name == currentUser.DepartmentName && j.tblHRBP != null);
           if (res != null)
           {
-            hrbpEmail = res.tblHRBP.IsLeaveApproval == true ? res.tblHRBP.HRBPEmail : String.Empty;
-            if (res.tblHRBP.IsLeaveApproval == true)
-              hrbpID = res.tblHRBP.ID;
+            hrbpEmail = !String.IsNullOrEmpty(res.tblHRBP.HRBPEmail) ? res.tblHRBP.HRBPEmail : String.Empty;
+            
+              hrbpID = !String.IsNullOrEmpty(res.tblHRBP.HRBPEmail) ? res.tblHRBP.ID :0;
           }
         }
       }

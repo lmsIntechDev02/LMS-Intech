@@ -54,12 +54,23 @@
             @Html.ValidationMessageFor(model => model.LeaveTypeId, "", new { @class = "text-danger" })
 
           </div>
+          if (ViewBag.ISHRBPApproval == true)
+          {
+            <div class="form-group" id="hrbpEmailField"  >
+              <label for="HrbpEmail">HRBP Email</label>
+              <input type="email" id="HrbpEmail" class="form-control" value="@ViewBag.HRBPEmail" disabled />
+              <input type="hidden" name="HRBPID" id="HRBPID" value="@ViewBag.HRBPID" />
+            </div>
+          }
+          else
+          {
+            <div class="form-group" id="hrbpEmailField" style="display: none;">
+              <label for="HrbpEmail">HRBP Email</label>
+              <input type="email" id="HrbpEmail" class="form-control" value="@ViewBag.HRBPEmail" disabled />
+              <input type="hidden" name="HRBPID" id="HRBPID" value="@ViewBag.HRBPID" />
+            </div>
+          }
 
-          <div class="form-group" id="hrbpEmailField" style="display: none;">
-            <label for="HrbpEmail">HRBP Email</label>
-            <input type="email" id="HrbpEmail" class="form-control" value="@ViewBag.HRBPEmail" disabled />
-            <input type="hidden" name="HRBPID" id="HRBPID"   value="@ViewBag.HRBPID"  />
-          </div>
 
           <div class="form-group">
             @Html.LabelFor(model => model.Reason, htmlAttributes: new { @class = " " })<b style="color:red">*</b>
@@ -243,21 +254,32 @@
           var selectedLeaveTypeId = $(this).val()
 
              $.ajax({
-        url: '@Url.Action("GetLeaveDetail", "Leave")',
+        url: '@Url.Action("GetLeaveDetail", "LeavesRequest")',
         type: 'GET',
                data: { LeavetypeID: selectedLeaveTypeId },
         success: function (res) {
+          debugger
+          if (res.isHRBPApproval)
+          {
+            if (selectedLeaveTypeId === '2')
+              { // Assuming '2' represents Annual Leave
+                $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
+                $('#hrbpEmailField').show();
 
-          if (res.isHRBPApproval) {
-            $('#LineManager2Id').parent().show();
+              }
+              else
+            {
+              $('#LineManager2Id').parent().show();
             $('#hrbpEmailField').show();  // Show the Line Manager 2 div
 
             $('#HRBPID').val(res.hrbpID);
             $('#HrbpEmail').val(res.hrbpEmail);
           }
+          }
           else {
+
             $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
-            $('#hrbpEmailField').show();
+            $('#hrbpEmailField').hide();
             $('#HRBPID').val(0);
             $('#HrbpEmail').val('');
           }
