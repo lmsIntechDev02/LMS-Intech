@@ -805,8 +805,8 @@ namespace LeaveON.Services
           else
           {
            //mail.To.Add(managerDetail.Email);
-         //  mail.To.Add("laiba.khan@intechww.com");
-         mail.To.Add("esswaqas@hotmail.com");
+          mail.To.Add("laiba.khan@intechww.com");
+       //  mail.To.Add("esswaqas@hotmail.com");
           }
         }
         // CC
