@@ -256,7 +256,10 @@
             $('#HrbpEmail').val(res.hrbpEmail);
           }
           else {
-
+            $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
+            $('#hrbpEmailField').show();
+            $('#HRBPID').val(0);
+            $('#HrbpEmail').val('');
           }
 
         },
