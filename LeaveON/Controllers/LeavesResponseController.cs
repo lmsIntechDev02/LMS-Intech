@@ -725,7 +725,7 @@ namespace LeaveON.Controllers
           leave.HRBPRemarks = hRBPRemarks;
           leave.ResponseDateHr = DateTime.Now;
 
-          leave.IsAccepted1 = IsAccepted1;
+          leave.IsAccepted1 = 1;
           leave.Remarks1 = Remarks1;
           leave.ResponseDate1 = DateTime.Now;
         }

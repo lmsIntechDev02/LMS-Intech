@@ -156,7 +156,7 @@
                       <th>Leave Type</th>
                       <th>Days/Hours</th>
                       <th>Reason</th>
-                      <th>HRBP Manager</th>
+                      @*<th>HRBP Manager</th>*@
                       <th>Line Manager 1</th>
                       <th>Line Manager 2</th>
                     </tr>
@@ -239,33 +239,33 @@
             {
               data: 'Reason'
             },
-            {
-              //data: 'ApprovalStatus1'
-              data: null,
-              render: function (data, type, row) {
-                debugger
-                if (row.HRBPApprovalStatus == 'Refused') {
+            //{
+            //  //data: 'ApprovalStatus1'
+            //  data: null,
+            //  render: function (data, type, row) {
+            //    debugger
+            //    if (row.HRBPApprovalStatus == 'Refused') {
 
 
-                  return `
-                            <p style="color:red">
-                                <b>${row.HRBPApprovalStatus}</b>
-                            </p>
-                            <p style="color:red;font-size:80%;">
-                                ${row.HRBPRemarks || ''}
-                            </p>`;
-                }
-                else {
-                  return `
-                            <p style="color:green">
-                                <b>${row.HRBPApprovalStatus}</b>
-                            </p>
-                            <p style="color:green;font-size:80%;">
-                                ${row.HRBPRemarks || ''}
-                            </p>`;
-                }
-              }
-            },
+            //      return `
+            //                <p style="color:red">
+            //                    <b>${row.HRBPApprovalStatus}</b>
+            //                </p>
+            //                <p style="color:red;font-size:80%;">
+            //                    ${row.HRBPRemarks || ''}
+            //                </p>`;
+            //    }
+            //    else {
+            //      return `
+            //                <p style="color:green">
+            //                    <b>${row.HRBPApprovalStatus}</b>
+            //                </p>
+            //                <p style="color:green;font-size:80%;">
+            //                    ${row.HRBPRemarks || ''}
+            //                </p>`;
+            //    }
+            //  }
+            //},
             {
               //data: 'ApprovalStatus1'
               data: null,

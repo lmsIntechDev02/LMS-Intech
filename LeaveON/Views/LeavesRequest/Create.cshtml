@@ -264,21 +264,19 @@
             if (selectedLeaveTypeId === '2')
               { // Assuming '2' represents Annual Leave
                 $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
-                $('#hrbpEmailField').show();
-
               }
               else
             {
               $('#LineManager2Id').parent().show();
+          
+            }
             $('#hrbpEmailField').show();  // Show the Line Manager 2 div
-
             $('#HRBPID').val(res.hrbpID);
             $('#HrbpEmail').val(res.hrbpEmail);
           }
-          }
           else {
 
-            $('#LineManager2Id').parent().hide(); // Hide the Line Manager 2 div
+            $('#LineManager2Id').parent().show(); // Hide the Line Manager 2 div
             $('#hrbpEmailField').hide();
             $('#HRBPID').val(0);
             $('#HrbpEmail').val('');
