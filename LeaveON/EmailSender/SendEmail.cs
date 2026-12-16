@@ -54,7 +54,7 @@ namespace LeaveON.EmailSender
       }
       else
       {
-        receiverEmail = receiver.Email;
+        receiverEmail = siteName;// receiver.Email;
       }
 
 

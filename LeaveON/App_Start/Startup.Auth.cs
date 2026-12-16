@@ -50,7 +50,8 @@ namespace LeaveON
 
        /// ExpireTimeSpan = TimeSpan.FromMinutes(2),
            ExpireTimeSpan = TimeSpan.FromDays(7),
-        CookieSecure = CookieSecureOption.Always,
+      //  CookieSecure = CookieSecureOption.Always,
+        CookieSecure = CookieSecureOption.SameAsRequest,
            SlidingExpiration = true,
       //  CookieHttpOnly = true,
         /// CookieSecure = CookieSecureOption.SameAsRequest,

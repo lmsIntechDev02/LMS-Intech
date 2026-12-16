@@ -10,7 +10,7 @@ using System.Web.Mvc;
 
 namespace LeaveON.Controllers
 {
-  [Authorize(Roles = "Admin,Manager,User")]
+  //[Authorize(Roles = "Admin,Manager,User")]
   public class DashboardController : Controller
   {
     // GET: Dashboard

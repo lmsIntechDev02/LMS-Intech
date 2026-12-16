@@ -245,8 +245,8 @@ namespace LeaveON.Controllers
 
       
       // bool isValidADUser = HttpContext.Current.Request.IsLocal == true ? true : false; 
-      bool isValidADUser =  false;
-  //bool isValidADUser = true;
+    //  bool isValidADUser =  false;
+  bool isValidADUser = true;
 
       try
       {
@@ -257,7 +257,7 @@ namespace LeaveON.Controllers
         }
         else
         {
-          isValidADUser = ValidateADuser(model);
+        //  isValidADUser = ValidateADuser(model);
         }
       }
       catch (Exception ex)
