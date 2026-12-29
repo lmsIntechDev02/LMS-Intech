@@ -2300,6 +2300,10 @@ namespace LeaveON.Controllers
           DateTime currentDate =
               record.CreatedDate ?? DateTime.MinValue;
 
+          string dayName = record.CreatedDate.HasValue
+    ? record.CreatedDate.Value.DayOfWeek.ToString()
+    : "N/A";
+
           DateTime timeIn =
               record.FirstPunchIn ?? DateTime.MinValue;
           string  attTimein= LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeIn, record.TimeZone);
@@ -2421,10 +2425,10 @@ namespace LeaveON.Controllers
             Date =
                   currentDate,
 
-            Day =
-                  currentDate == DateTime.MinValue
-                      ? "N/A"
-                      : currentDate.ToString("dddd"),
+            Day = dayName,
+
+
+
 
             AttedanceTimeIn = attTimein,
 
