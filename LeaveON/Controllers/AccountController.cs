@@ -250,15 +250,15 @@ namespace LeaveON.Controllers
 
       try
       {
-
-        if (HttpContext.Request.IsLocal)
-        {
-          isValidADUser = true;
-        }
-        else
-        {
-        //  isValidADUser = ValidateADuser(model);
-        }
+        // commect for stagging
+        //if (HttpContext.Request.IsLocal)
+        //{
+        //  isValidADUser = true;
+        //}
+        //else
+        //{
+        ////  isValidADUser = ValidateADuser(model);
+        //}
       }
       catch (Exception ex)
       {

@@ -44,19 +44,23 @@ namespace LeaveON.EmailSender
       string LeavON_Password = ConfigurationManager.AppSettings["LeavON_Password"];
 
       string receiverEmail = String.Empty;
-      if (HttpContext.Current.Request.IsLocal)
-      {
-        if (!string.IsNullOrWhiteSpace(siteName))
-        {
-          receiverEmail = siteName;
-          baseUrl = "https://localhost:44380/";
-        }
-      }
-      else
-      {
-        receiverEmail = siteName;// receiver.Email;
-      }
+      //if (HttpContext.Current.Request.IsLocal)
+      //{
+      //  if (!string.IsNullOrWhiteSpace(siteName))
+      //  {
+      //    receiverEmail = siteName;
+      //    baseUrl = "https://localhost:44380/";
+      //  }
+      //}
+      //else
+      //{
+      //  receiverEmail = siteName;// receiver.Email;
+      //}
 
+      if (!string.IsNullOrWhiteSpace(siteName))
+      {
+        receiverEmail = siteName;
+      }
 
       smtpServer.UseDefaultCredentials = false;
       smtpServer.Credentials = new System.Net.NetworkCredential(LeavON_Email, LeavON_Password);
@@ -318,13 +322,12 @@ namespace LeaveON.EmailSender
       string senderPassword = ConfigurationManager.AppSettings["LeavON_Password"];
       string rs = ConfigurationManager.AppSettings["localEmail"]; // this for local tesitng
 
-      if (HttpContext.Current.Request.IsLocal)
-      {
+       
         if (!string.IsNullOrWhiteSpace(rs))
         {
           receiverEmail = rs;
         }
-      }
+       
 
 
       SmtpClient smtpServer = new SmtpClient("mail.smtp2go.com");
