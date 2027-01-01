@@ -1534,26 +1534,43 @@ namespace LeaveON.Controllers
       foreach (int Id in UserIds)
       {
         int UserId = Id;//Assigns the current UserId for processing.
-
+        string newuserID = Id.ToString();
         //cmd = new SqlCommand("SELECT user_id, devdt, bsevtdt, DEVID, devnm FROM punchlog WHERE USER_ID = @UserId AND devdt BETWEEN @StartDate AND @EndDate ORDER BY devdt", con);
         //cmd.Parameters.AddWithValue("@UserId", UserId);
         //cmd.Parameters.AddWithValue("@StartDate", startDate);
         //cmd.Parameters.AddWithValue("@EndDate", endDate);
-        cmd = new SqlCommand(@"
-    SELECT user_id, devdt, bsevtdt, DEVID, devnm 
-    FROM punchlog 
-    WHERE USER_ID = @UserId AND devdt BETWEEN @StartDate AND @EndDate AND DEVID NOT IN (@ClosedDeviceID)
-    ORDER BY devdt", con);
+        //cmd = new SqlCommand(@"
+        //SELECT user_id, devdt, bsevtdt, DEVID, devnm 
+        //FROM punchlog 
+        //WHERE USER_ID = @UserId AND devdt BETWEEN @StartDate AND @EndDate AND DEVID NOT IN (@ClosedDeviceID)
+        //ORDER BY devdt", con);
 
-        cmd.Parameters.AddWithValue("@UserId", UserId);
+        //        cmd = new SqlCommand(@"
+        //        SELECT  p.USRID as user_id, p.SRVDT as devdt ,p.SRVDT as bsevtdt, d.DEVID ,d.NM as devnm
+        //from T_LG202612 p
+        // inner join T_DEV d on d.DEVID = p.DEVUID
+        //        WHERE p.USRID = @UserId AND p.SRVDT BETWEEN @StartDate AND @EndDate  
+        //        ORDER BY p.SRVDT", con);
+
+        //        cmd.Parameters.AddWithValue("@UserId", newuserID);
+        //        //cmd.Parameters.AddWithValue("@UserId", Id);
+        //        cmd.Parameters.AddWithValue("@StartDate", startDate);
+        //        cmd.Parameters.AddWithValue("@EndDate", endDate);
+        //        cmd.Parameters.AddWithValue("@ClosedDeviceID", closedDeviceID);
+
+
+
+        //dr = cmd.ExecuteReader();//SqlCommand and SqlDataReader (cmd, dr) are initialized.
+
+        cmd = new SqlCommand("sp_GetAttendanceRecords", con);
+
+        cmd.CommandType = CommandType.StoredProcedure;
+
+        cmd.Parameters.AddWithValue("@UserID", UserId);
         cmd.Parameters.AddWithValue("@StartDate", startDate);
         cmd.Parameters.AddWithValue("@EndDate", endDate);
-        cmd.Parameters.AddWithValue("@ClosedDeviceID", closedDeviceID);
 
-        
-
-        dr = cmd.ExecuteReader();//SqlCommand and SqlDataReader (cmd, dr) are initialized.
-
+        dr = cmd.ExecuteReader();
         DataTable dt = new DataTable();//A new DataTable dt is created for storing data related to the current user.
 
         string UserName = string.Empty;
@@ -1692,15 +1709,7 @@ namespace LeaveON.Controllers
 
           for (int j = 0; j < dayRows.Count; j++)
           {
-            //string timezone = dayRows[j]["devnm"].ToString();
-            //string alocation = alocationss.Split('-')[1].Split(' ')[0];
-            //string shortCountryName = dayRows[j]["devnm"].ToString().Substring(0, 3);
-
-            //string deviceCode = dayRows[j]["devnm"].ToString().Substring(0, 4);
-
-            // Get Attendance timezone and Country
-            //GetAttendacneTimeZone
-            //Repository.Common.Common.GetAttendacneTimeZone22();
+           
             var atttimeZone = Repository.Common.Common.GetAttendacneTimeZone(dayRows[j]["devnm"].ToString());
           
 
@@ -2018,467 +2027,314 @@ namespace LeaveON.Controllers
       LstThisMonthsWeekEnds.Sort();
       return LstThisMonthsWeekEnds;
     }
-    [HttpPost]
-    public async Task<object> GetAttendanceSummaryDT(
-       DataTableRequest request,
+     [HttpPost]
+public async Task<object> GetAttendanceSummaryDT(
+    DataTableRequest request,
     string formattedStartDate,
     string formattedEndDate,
-    List<int> userIds
-   )
-    {
-      try
-      {
+    List<int> userIds)
+{
+    var culture = System.Globalization.CultureInfo.InvariantCulture;
 
-        DateTime startDate = DateTime.ParseExact(formattedStartDate.Trim(), "dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
-        DateTime endDate = DateTime.ParseExact(formattedEndDate.Trim(), "dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
-        //DateTime startDate = DateTime.ParseExact(
-        //  formattedStartDate.Trim(),
-        //  "dd-MM-yyyy",
-        //  System.Globalization.CultureInfo.InvariantCulture);
+    DateTime startDate = DateTime.ParseExact(formattedStartDate.Trim(), "dd-MMM-yyyy", culture);
+    DateTime endDate = DateTime.ParseExact(formattedEndDate.Trim(), "dd-MMM-yyyy", culture);
 
-        //DateTime endDate = DateTime.ParseExact(
-        //    formattedEndDate.Trim(),
-        //    "dd-MM-yyyy",
-        //    System.Globalization.CultureInfo.InvariantCulture);
+    // Include the complete end date
+    DateTime endDateExclusive = endDate.Date.AddDays(1);
 
-        // Include the complete end date
-        DateTime endDateExclusive = endDate.Date.AddDays(1);
-
-        // ----------------------------------------------------
-        // Base Attendance Query
-        // ----------------------------------------------------
-
-        var query =
-    from a in dbLeaveOn.AttendanceDatas
-    join u in dbLeaveOn.AspNetUsers on a.BioStarEmpNum equals u.BioStarEmpNum
-    join p in dbLeaveOn.UserLeavePolicies on u.UserLeavePolicyId equals p.Id
-    where a.CreatedDate >= startDate.Date
-          && a.CreatedDate < endDateExclusive
-          && a.BioStarEmpNum.HasValue &&  !String.IsNullOrEmpty(a.UserLeavePolicyID)
-          && userIds.Contains(a.BioStarEmpNum.Value)
-    select new
-    {
-      Attendance = a,
-      UserId = u.Id,
-      UserLeavePolicyId = u.UserLeavePolicyId,
-      UserWeekend = !String.IsNullOrEmpty(p.WeeklyOffDays) ?  p.WeeklyOffDays : String.Empty
-    };
-
-
-        // ----------------------------------------------------
-        // Search
-        // ----------------------------------------------------
-
-        string search = request.Search != null
-            ? request.Search.Value
-            : "";
-
-        if (!string.IsNullOrWhiteSpace(search))
+    // ----------------------------------------------------
+    // Base Attendance Query
+    // ----------------------------------------------------
+    var query =
+        from a in dbLeaveOn.AttendanceDatas
+        join u in dbLeaveOn.AspNetUsers on a.BioStarEmpNum equals u.BioStarEmpNum
+        join p in dbLeaveOn.UserLeavePolicies on u.UserLeavePolicyId equals p.Id
+        where a.CreatedDate >= startDate.Date
+              && a.CreatedDate < endDateExclusive
+              && a.BioStarEmpNum.HasValue
+              && !String.IsNullOrEmpty(a.UserLeavePolicyID)
+              && userIds.Contains(a.BioStarEmpNum.Value)
+        select new
         {
-          search = search.Trim();
+            Attendance = a,
+            UserId = u.Id,
+            UserLeavePolicyId = u.UserLeavePolicyId,
+            UserWeekend = !String.IsNullOrEmpty(p.WeeklyOffDays) ? p.WeeklyOffDays : String.Empty
+        };
 
-          int employeeNumber;
+    // ----------------------------------------------------
+    // Search
+    // ----------------------------------------------------
+    string search = request.Search != null ? request.Search.Value : "";
 
-          bool isNumber = int.TryParse(search, out employeeNumber);
+    if (!string.IsNullOrWhiteSpace(search))
+    {
+        search = search.Trim();
 
-          query = query.Where(x =>
-              x.Attendance.UserName.Contains(search) ||
-              x.Attendance.DepartmentName.Contains(search) ||
-              x.Attendance.CountryName.Contains(search) ||
-              (isNumber && x.Attendance.BioStarEmpNum == employeeNumber));
-        }
+        int employeeNumber;
+        bool isNumber = int.TryParse(search, out employeeNumber);
 
+        query = query.Where(x =>
+            x.Attendance.UserName.Contains(search) ||
+            x.Attendance.DepartmentName.Contains(search) ||
+            x.Attendance.CountryName.Contains(search) ||
+            (isNumber && x.Attendance.BioStarEmpNum == employeeNumber));
+    }
 
-        // ----------------------------------------------------
-        // Total Records Before DataTable Filtering
-        // ----------------------------------------------------
+    int recordsTotal = await query.CountAsync();
 
-        int recordsTotal = await query.CountAsync();
-
-
-        // ----------------------------------------------------
-        // Group By Employee + Date
-        // Same behavior as your existing code
-        // ----------------------------------------------------
-
-        var groupedQuery =
-            query
-            .GroupBy(x => new
-            {
-              x.Attendance.BioStarEmpNum,
-              Date = DbFunctions.TruncateTime(x.Attendance.CreatedDate)
-            })
-            .Select(g => g
-                .OrderBy(x => x.Attendance.CreatedDate)
-                .FirstOrDefault());
-
-
-        int recordsFiltered = await groupedQuery.CountAsync();
-
-
-        // ----------------------------------------------------
-        // Ordering
-        // ----------------------------------------------------
-
-        string sortColumn = "Date";
-        string sortDirection = "asc";
-
-        if (request.Order != null && request.Order.Count > 0)
+    // ----------------------------------------------------
+    // Group By Employee + Date
+    // ----------------------------------------------------
+    var groupedQuery = query
+        .GroupBy(x => new
         {
-          int columnIndex = request.Order[0].Column;
+            x.Attendance.BioStarEmpNum,
+            Date = DbFunctions.TruncateTime(x.Attendance.CreatedDate)
+        })
+        .Select(g => g.OrderBy(x => x.Attendance.CreatedDate).FirstOrDefault());
 
-          if (request.Columns != null &&
-              request.Columns.Count > columnIndex)
-          {
+    int recordsFiltered = await groupedQuery.CountAsync();
+
+    // ----------------------------------------------------
+    // Server-side ordering
+    // ----------------------------------------------------
+    string sortColumn = "Date";
+    string sortDirection = "asc";
+
+    if (request.Order != null && request.Order.Count > 0)
+    {
+        int columnIndex = request.Order[0].Column;
+
+        if (request.Columns != null && request.Columns.Count > columnIndex)
+        {
             sortColumn = request.Columns[columnIndex].Data;
-          }
-
-          sortDirection = request.Order[0].Dir;
         }
 
+        sortDirection = request.Order[0].Dir;
+    }
 
-        // ----------------------------------------------------
-        // Server-side ordering
-        // ----------------------------------------------------
+    bool desc = sortDirection == "desc";
 
-        switch (sortColumn)
-        {
-          case "EmployeeName":
-
-            groupedQuery = sortDirection == "desc"
+    switch (sortColumn)
+    {
+        case "EmployeeName":
+            groupedQuery = desc
                 ? groupedQuery.OrderByDescending(x => x.Attendance.UserName)
                 : groupedQuery.OrderBy(x => x.Attendance.UserName);
-
             break;
 
-
-          case "EmployeeNumber":
-
-            groupedQuery = sortDirection == "desc"
+        case "EmployeeNumber":
+            groupedQuery = desc
                 ? groupedQuery.OrderByDescending(x => x.Attendance.BioStarEmpNum)
                 : groupedQuery.OrderBy(x => x.Attendance.BioStarEmpNum);
-
             break;
 
-
-          case "Department":
-
-            groupedQuery = sortDirection == "desc"
+        case "Department":
+            groupedQuery = desc
                 ? groupedQuery.OrderByDescending(x => x.Attendance.DepartmentName)
                 : groupedQuery.OrderBy(x => x.Attendance.DepartmentName);
-
             break;
 
-
-          case "TimeZone":
-
-            groupedQuery = sortDirection == "desc"
+        case "TimeZone":
+            groupedQuery = desc
                 ? groupedQuery.OrderByDescending(x => x.Attendance.CountryName)
                 : groupedQuery.OrderBy(x => x.Attendance.CountryName);
-
             break;
 
-
-          case "Date":
-
-          default:
-
-            groupedQuery = sortDirection == "desc"
+        default: // Date
+            groupedQuery = desc
                 ? groupedQuery.OrderByDescending(x => x.Attendance.CreatedDate)
                 : groupedQuery.OrderBy(x => x.Attendance.CreatedDate);
-
             break;
+    }
+
+    // ----------------------------------------------------
+    // Paging
+    // ----------------------------------------------------
+    int start = request.Start < 0 ? 0 : request.Start;
+    int length = request.Length <= 0 ? 10 : request.Length;
+
+    var pageData = await groupedQuery
+        .Skip(start)
+        .Take(length)
+        .ToListAsync();
+
+    // ----------------------------------------------------
+    // Official off days
+    // ----------------------------------------------------
+    var policyIds = pageData
+        .Select(x => x.UserLeavePolicyId)
+        .Where(x => x.HasValue)
+        .Select(x => x.Value)
+        .Distinct()
+        .ToList();
+
+    var offDays = await dbLeaveOn.AnnualOffDays
+        .Where(x =>
+            x.OffDay.HasValue &&
+            x.OffDay.Value >= startDate.Date &&
+            x.OffDay.Value < endDateExclusive &&
+            x.UserLeavePolicyId.HasValue &&
+            policyIds.Contains(x.UserLeavePolicyId.Value))
+        .Select(x => new
+        {
+            Date = DbFunctions.TruncateTime(x.OffDay),
+            x.UserLeavePolicyId,
+            x.Description
+        })
+        .ToListAsync();
+
+    // ----------------------------------------------------
+    // Accepted leaves
+    // ----------------------------------------------------
+    var currentUserIds = pageData.Select(x => x.UserId).Distinct().ToList();
+
+    var leaves = await
+        (from l in dbLeaveOn.Leaves
+         join lt in dbLeaveOn.LeaveTypes on l.LeaveTypeId equals lt.Id
+         where currentUserIds.Contains(l.UserId)
+               && l.IsAccepted1 == 1
+               && l.IsAccepted2 == 1
+               && DbFunctions.TruncateTime(l.StartDate) <= endDate.Date
+               && DbFunctions.TruncateTime(l.EndDate) >= startDate.Date
+         select new
+         {
+             l.UserId,
+             StartDate = l.StartDate,
+             EndDate = l.EndDate,
+             LeaveType = lt.Name
+         })
+        .ToListAsync();
+
+    // ----------------------------------------------------
+    // Map result
+    // ----------------------------------------------------
+    var result = new List<object>();
+    TimeSpan totalWorkingHours = TimeSpan.Zero;
+    TimeSpan totalHours = TimeSpan.Zero;
+
+    foreach (var item in pageData)
+    {
+        var record = item.Attendance;
+        string weekends = item.UserWeekend;
+
+        //DateTime currentDate = record.CreatedDate ?? DateTime.MinValue;
+        DateTime currentDate = ConvertToCountryTimeZoneNew(record.CreatedDate.Value, record.TimeZone);
+        string dayName = record.CreatedDate.HasValue
+            ? currentDate.DayOfWeek.ToString()
+            : "N/A";
+
+        DateTime timeIn = record.FirstPunchIn ?? DateTime.MinValue;
+        string attTimeIn = LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeIn, record.TimeZone);
+
+        DateTime timeOut = record.LastPunchOut ?? timeIn;
+        string attTimeOut = LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeOut, record.TimeZone);
+
+        TimeSpan totalTime = TimeSpan.Zero;
+        if (timeIn != DateTime.MinValue && timeOut != DateTime.MinValue)
+        {
+            totalTime = timeOut - timeIn;
         }
 
-
-        // ----------------------------------------------------
-        // Paging
-        // ----------------------------------------------------
-
-        int start = request.Start < 0 ? 0 : request.Start;
-
-        int length = request.Length;
-
-        if (length <= 0)
-          length = 10;
-
-        var pageData = await groupedQuery
-            .Skip(start)
-            .Take(length)
-            .ToListAsync();
-
-
-        // ----------------------------------------------------
-        // Get required dates for this page
-        // ----------------------------------------------------
-
-        var pageDates = pageData
-            .Where(x => x.Attendance.CreatedDate.HasValue)
-            .Select(x => x.Attendance.CreatedDate.Value.Date)
-            .Distinct()
-            .ToList();
-
-
-        // ----------------------------------------------------
-        // Get policies
-        // ----------------------------------------------------
-
-        var policyIds = pageData
-            .Select(x => x.UserLeavePolicyId)
-            .Where(x => x.HasValue)
-            .Select(x => x.Value)
-            .Distinct()
-            .ToList();
-
-
-        // ----------------------------------------------------
-        // Load Official Off Days once
-        // ----------------------------------------------------
-
-        var offDays = await dbLeaveOn.AnnualOffDays
-            .Where(x =>
-                x.OffDay.HasValue &&
-                x.OffDay.Value >= startDate.Date &&
-                x.OffDay.Value < endDateExclusive &&
-                x.UserLeavePolicyId.HasValue &&
-                policyIds.Contains(x.UserLeavePolicyId.Value))
-            .Select(x => new
-            {
-              Date = DbFunctions.TruncateTime(x.OffDay),
-              x.UserLeavePolicyId,
-              x.Description
-            })
-            .ToListAsync();
-
-
-        // ----------------------------------------------------
-        // User IDs for current page
-        // ----------------------------------------------------
-
-        var currentUserIds = pageData
-            .Select(x => x.UserId)
-            .Distinct()
-            .ToList();
-
-
-        // ----------------------------------------------------
-        // Load accepted leaves once
-        // ----------------------------------------------------
-
-        var leaves = await
-            (from l in dbLeaveOn.Leaves
-             join lt in dbLeaveOn.LeaveTypes
-                 on l.LeaveTypeId equals lt.Id
-             where currentUserIds.Contains(l.UserId)
-                   && l.IsAccepted1 == 1
-                   && l.IsAccepted2 == 1
-                   && DbFunctions.TruncateTime(l.StartDate) <= endDate.Date
-                   && DbFunctions.TruncateTime(l.EndDate) >= startDate.Date
-             select new
-             {
-               l.UserId,
-               StartDate = l.StartDate,
-               EndDate = l.EndDate,
-               LeaveType = lt.Name
-             })
-            .ToListAsync();
-
-
-        // ----------------------------------------------------
-        // Map result
-        // ----------------------------------------------------
-
-        var result = new List<TimeData>();
-        TimeSpan totalWorkingHours = TimeSpan.Zero;
-        TimeSpan totalHours = TimeSpan.Zero;
-        foreach (var item in pageData)
+        TimeSpan workingHours = TimeSpan.Zero;
+        if (record.TotalWorkHours.HasValue && record.TotalWorkHours.Value > 0)
         {
-        string weekends=   item.UserWeekend;
-         
-          var record = item.Attendance;
+            workingHours = TimeSpan.FromSeconds((double)record.TotalWorkHours.Value);
+        }
 
-          DateTime currentDate =
-              record.CreatedDate ?? DateTime.MinValue;
+        totalWorkingHours += workingHours;
+        totalHours += totalTime;
 
-          string dayName = record.CreatedDate.HasValue
-    ? record.CreatedDate.Value.DayOfWeek.ToString()
-    : "N/A";
+        // Weekend
+        bool isWeekend;
+        if (!String.IsNullOrEmpty(weekends))
+        {
+            isWeekend = weekends.Split(',')
+                .Select(int.Parse)
+                .Contains((int)currentDate.DayOfWeek);
+        }
+        else
+        {
+            isWeekend = currentDate.DayOfWeek == DayOfWeek.Saturday ||
+                        currentDate.DayOfWeek == DayOfWeek.Sunday;
+        }
 
-          DateTime timeIn =
-              record.FirstPunchIn ?? DateTime.MinValue;
-          string  attTimein= LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeIn, record.TimeZone);
-
-          DateTime timeOut =
-              record.LastPunchOut ??
-              (record.FirstPunchIn ?? DateTime.MinValue);
-          string attTimeOut = LeaveON.UtilityClasses.Utility.TimeZoneFormateTime(currentDate, timeOut, record.TimeZone);
-
-          TimeSpan totalTime = TimeSpan.Zero;
-
-
-
-          if (timeIn != DateTime.MinValue &&
-              timeOut != DateTime.MinValue)
-          {
-            totalTime = timeOut - timeIn;
-          }
-
-
-          TimeSpan workingHours = TimeSpan.Zero;
-
-          if (record.TotalWorkHours.HasValue &&
-              record.TotalWorkHours.Value > 0)
-          {
-            workingHours =
-                TimeSpan.FromSeconds(
-                    (double)record.TotalWorkHours.Value);
-          }
-
-          // Accumulate totals
-          totalWorkingHours += workingHours;
-          totalHours += totalTime;
-          string status = "Absent";
-
-
-          // Weekend
-          bool isWeakend = false;
-          if (!String.IsNullOrEmpty(weekends))
-          {
-            List<int> LstWeekEndDays = weekends.Split(',').Select(int.Parse).ToList();
-            if (LstWeekEndDays.Contains((int)currentDate.DayOfWeek))
-            {
-              isWeakend = true;
-            }
-          }
-          else {
-            if (currentDate.DayOfWeek == DayOfWeek.Saturday ||
-               currentDate.DayOfWeek == DayOfWeek.Sunday)
-            {
-              isWeakend = true;
-            }
-          }
-          
-          if (isWeakend)
-          {
+        // Status: Weekend > Official off day > Leave > Absent
+        string status = null;
+        if (isWeekend)
+        {
             status = "Weekend";
-          }
-          else
-          {
-            // Official Off Day
+        }
+        else
+        {
             var officialOffDay = offDays.FirstOrDefault(x =>
                 x.UserLeavePolicyId == item.UserLeavePolicyId &&
                 x.Date.HasValue &&
                 x.Date.Value == currentDate.Date);
 
-            if (officialOffDay != null &&
-                !string.IsNullOrEmpty(officialOffDay.Description))
+            if (officialOffDay != null && !string.IsNullOrEmpty(officialOffDay.Description))
             {
-              status = officialOffDay.Description;
-              workingHours = TimeSpan.Zero;
+                status = officialOffDay.Description;
+                workingHours = TimeSpan.Zero;
             }
             else
             {
-              // Leave
-              var leave = leaves.FirstOrDefault(x =>
-                  x.UserId == item.UserId &&
-                  x.StartDate.Date <= currentDate.Date &&
-                  x.EndDate.Date >= currentDate.Date);
+                var leave = leaves.FirstOrDefault(x =>
+                    x.UserId == item.UserId &&
+                    x.StartDate.Date <= currentDate.Date &&
+                    x.EndDate.Date >= currentDate.Date);
 
-              if (leave != null)
-              {
-                status = leave.LeaveType;
-                
-              }
-              else if (record.IsAbsent == true)
-              {
-                status = "Absent";
-                
-              }
-              else
-              {
-                status = null;
-              }
+                if (leave != null)
+                {
+                    status = leave.LeaveType;
+                }
+                else if (record.IsAbsent == true)
+                {
+                    status = "Absent";
+                }
             }
-          }
-          if (workingHours.Hours==0 && workingHours.Minutes == 0)
-          {
-            attTimein = "-";
-            attTimeOut = "-";
-          }
-
-          result.Add(new TimeData
-          {
-            EmployeeName = record.UserName,
-
-            EmployeeNumber =
-                  record.BioStarEmpNum ?? 0,
-
-            Department =
-                  record.DepartmentName,
-
-            TimeZone =
-                  record.CountryName,
-
-            Policy =
-                  record.UserLeavePolicyID,
-
-            Date =
-                  currentDate,
-
-            Day = dayName,
-
-
-
-
-            AttedanceTimeIn = attTimein,
-
-            AttedanceTimeOut = attTimeOut,
-
-            TotalTime = totalTime,
-             
-
-            WorkingHours = workingHours ,
-             
-
-            Status =
-                  status
-          });
         }
 
-
-        // ----------------------------------------------------
-        // Return DataTable response
-        // ----------------------------------------------------
-
-        string twh = totalWorkingHours.TotalHours.ToString("N2");
-        string th = totalHours.TotalHours.ToString("N2");
-        return Json(new
+        if (workingHours.Hours == 0 && workingHours.Minutes == 0)
         {
-          draw = request.Draw,
-          recordsTotal = recordsTotal,
-          recordsFiltered = recordsFiltered,
-          data = result,
-          totalWorkingHours = twh,
+            attTimeIn = "-";
+            attTimeOut = "-";
+        }
 
-          totalHours = th,
-        }, JsonRequestBehavior.AllowGet);
-        //return new
-        //{
-        //  draw = request.Draw,
+        result.Add(new
+        {
+            EmployeeName = record.UserName,
+            EmployeeNumber = record.BioStarEmpNum ?? 0,
+            Department = record.DepartmentName,
+            TimeZone = record.CountryName,
+            Policy = record.UserLeavePolicyID,
 
-        //  recordsTotal = recordsTotal,
+            // FIX: send the date as text so the browser cannot shift it
+            Date = currentDate.ToString("MM/dd/yyyy", culture),
 
-        //  recordsFiltered = recordsFiltered,
-
-        //  data = result
-        //};
-      }
-      catch (Exception ex)
-      {
-        throw;
-      }
-      
+            Day = dayName,
+            AttedanceTimeIn = attTimeIn,
+            AttedanceTimeOut = attTimeOut,
+            TotalTime = totalTime,
+            WorkingHours = workingHours,
+            Status = status
+        });
     }
+
+    // ----------------------------------------------------
+    // Return DataTable response
+    // ----------------------------------------------------
+    return Json(new
+    {
+        draw = request.Draw,
+        recordsTotal = recordsTotal,
+        recordsFiltered = recordsFiltered,
+        data = result,
+        totalWorkingHours = totalWorkingHours.TotalHours.ToString("N2"),
+        totalHours = totalHours.TotalHours.ToString("N2")
+    }, JsonRequestBehavior.AllowGet);
+}
     public async Task<List<TimeData>> GetAttendanceSummaryExportExcel(
       
    string formattedStartDate,
@@ -2933,6 +2789,7 @@ namespace LeaveON.Controllers
     {
       List<int> LstWeekEndDays = WeekEndDays.Split(',').Select(int.Parse).ToList();
       List<int> LstThisMonthsWeekEnds = new List<int>();
+
       foreach (DayOfWeek weekEnd in LstWeekEndDays)
       {
         //DayOfWeek dayName= weekEnd;
@@ -2950,7 +2807,8 @@ namespace LeaveON.Controllers
     {
       TimeZoneInfo customeTimeZone;
       DateTime ConvertedDateTime;
-
+      DateTime attendance = (DateTime)dt.Rows[rowNo]["devdt"];
+      DateTime utcStartDate = attendance.ToUniversalTime();
       //if (timeZone == "" || timeZone == "Pakistan Standard Time")
       //{
       //  //customeTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
@@ -2960,10 +2818,10 @@ namespace LeaveON.Controllers
       //}
       //else
       //{
-      customeTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZone);
-      ConvertedDateTime = TimeZoneInfo.ConvertTimeFromUtc((DateTime)dt.Rows[rowNo]["devdt"], customeTimeZone);
+        customeTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZone);
+      ConvertedDateTime = TimeZoneInfo.ConvertTimeFromUtc(utcStartDate, customeTimeZone);
       return ConvertedDateTime;
-      //}
+       //}
 
     }
     private DateTime ConvertToCountryTimeZoneNew(DateTime dateTime, string timeZone)
@@ -2971,19 +2829,19 @@ namespace LeaveON.Controllers
       TimeZoneInfo customeTimeZone;
       DateTime ConvertedDateTime;
 
+      DateTime utcStartDate = dateTime.ToUniversalTime();
+
       //if (timeZone == "" || timeZone == "Pakistan Standard Time")
       //{
-      //  //customeTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
-      //  //ConvertedDateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, customeTimeZone);
-      //  //return ConvertedDateTime;
+         
       //  return dateTime;
       //}
       //else
       //{
       customeTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZone);
-      ConvertedDateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, customeTimeZone);
+      ConvertedDateTime = TimeZoneInfo.ConvertTimeFromUtc(utcStartDate, customeTimeZone);
       return ConvertedDateTime;
-      //}
+     //}
     }
     public async Task<ActionResult> ConnectToDBandReturnOffHours(string reqDate, string UserId)
     {
@@ -2997,11 +2855,36 @@ namespace LeaveON.Controllers
       SqlDataReader dr;
       con.Open();
 
-      cmd = new SqlCommand("select * from punchlog" + " where USER_ID ='" + UserId + "' and devdt between @fromDate and @toDate order by devdt", con);
-      cmd.Parameters.AddWithValue("@fromDate", from_Date);
-      cmd.Parameters.AddWithValue("@toDate", to_Date);
-      dr = cmd.ExecuteReader();
-      DataTable dt = new DataTable();
+        ///cmd = new SqlCommand("select * from punchlog" + " where USER_ID ='" + UserId + "' and devdt between @fromDate and @toDate order by devdt", con);
+        //    cmd = new SqlCommand(@"
+        //SELECT
+        //    p.USRID AS user_id,
+        //    p.SRVDT AS devdt,
+        //    p.SRVDT AS bsevtdt,
+        //    d.DEVID,
+        //    d.NM AS devnm
+        //FROM T_LG202612 p
+        //INNER JOIN T_DEV d ON d.DEVID = p.DEVUID
+        //WHERE
+        //    p.USRID = @UserId
+        //    AND p.SRVDT >= @fromDate
+        //    AND p.SRVDT <  @toDate
+
+        //ORDER BY p.SRVDT", con);
+        //    cmd.Parameters.AddWithValue("@UserId", UserId.ToString());
+        //    cmd.Parameters.AddWithValue("@fromDate", from_Date);
+        //  cmd.Parameters.AddWithValue("@toDate", to_Date);
+        //  dr = cmd.ExecuteReader();
+        cmd = new SqlCommand("sp_GetAttendanceRecords", con);
+
+        cmd.CommandType = CommandType.StoredProcedure;
+
+        cmd.Parameters.AddWithValue("@UserID", UserId);
+        cmd.Parameters.AddWithValue("@StartDate", from_Date);
+        cmd.Parameters.AddWithValue("@EndDate", from_Date);
+
+        dr = cmd.ExecuteReader();
+        DataTable dt = new DataTable();
       dt.Load(dr);
       int rowsCount = dt.Rows.Count;
       string UserName = string.Empty;

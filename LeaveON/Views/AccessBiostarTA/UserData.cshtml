@@ -518,13 +518,8 @@ $('#load').click(function () {
             dataSrc: function (json) {
               debugger
                 // Update totals returned from server
-
               var tWHours = json.totalWorkingHours;
               var tHours = json.totalHours;
-
-              
- 
-
                 $('#totalWorkingHours').text(
                   tWHours+ ' Hours'
                 );
@@ -606,21 +601,21 @@ $('#load').click(function () {
                 data: "Date",
                 name: "Date",
 
-                render: function (data) {
+                //render: function (data) {
 
-                    if (!data)
-                        return "";
+                //    if (!data)
+                //        return "";
 
-                    var date = new Date(
-                        parseInt(
-                            data
-                                .replace("/Date(", "")
-                                .replace(")/", "")
-                        )
-                    );
+                //    var date = new Date(
+                //        parseInt(
+                //            data
+                //                .replace("/Date(", "")
+                //                .replace(")/", "")
+                //        )
+                //    );
 
-                    return date.toLocaleDateString();
-                }
+                //    return date.toLocaleDateString();
+                //}
             },
 
 

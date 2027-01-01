@@ -14,21 +14,20 @@ namespace Intranet
         public void Configuration(IAppBuilder app)
         {
              // Configure Hangfire storage
-            GlobalConfiguration.Configuration
-               .UseSqlServerStorage("DefaultConnection");
+            GlobalConfiguration.Configuration.UseSqlServerStorage("DefaultConnection");
 
             // Start Hangfire server
-            //app.UseHangfireServer();
+           // app.UseHangfireServer();
 
             //// Enable dashboard
             //app.UseHangfireDashboard("/hangfire");
 
             //// Schedule your AD sync job
             //// comment for testing
-            //RecurringJob.AddOrUpdate(
-            //    "AD-Sync-Job",
-            //    () => new ScheduledTasks().SyncAppWithAD("Hangfire Job"),
-            //    Cron.MinuteInterval(15));   // Change schedule if needed
+           // RecurringJob.AddOrUpdate(
+           //     "AD-Sync-Job",
+             //   () => new ScheduledTasks().SyncAppWithAD("Hangfire Job"),
+             //   Cron.MinuteInterval(15));   // Change schedule if needed
         }
     }
 }
